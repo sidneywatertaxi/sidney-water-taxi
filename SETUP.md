@@ -45,3 +45,7 @@ To connect Square, add these Netlify environment variables:
 - `SQUARE_APP_ID`
 - `SQUARE_LOCATION_ID`
 - `SQUARE_ACCESS_TOKEN`
+
+## Why this repo is public
+Netlify's free plan only deploys a private repo when its owner makes the change. Updates made through a helper's account are refused with "unrecognized Git contributor". Keeping the repo public avoids that.
+Nothing secret is stored here: the Supabase publishable key is public by design, and every private key lives only in Netlify's environment variables.
