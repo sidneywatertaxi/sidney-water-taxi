@@ -350,6 +350,7 @@ function vBook(){
   <div class="switch"><span>Book my return trip too</span><input type="checkbox" id="fRet" ${F.ret?'checked':''}></div>
   ${F.ret?(F.when?(()=>{const rf=F.retFrom||F.to,rt=F.retTo||F.from,rd=F.retDay||F.day,days=nextDays().filter(x=>x.k>=F.day&&x.n),ts=daySlots(rd).filter(t=>t-new Date(F.when)>=(A().gap+30)*6e4);return`<div class="row" style="margin-top:8px"><div><label class="f" for="fRetFrom">Return from</label><select id="fRetFrom">${opt(rf)}</select></div><div><label class="f" for="fRetTo">Return to</label><select id="fRetTo">${opt(rt)}</select></div></div>${rf===rt?'<p class="small" style="color:#b3261e">Pick two different stops for the return.</p>':''}<div class="row"><div><label class="f" for="fRetDay">Return day</label><select id="fRetDay">${days.map(x=>`<option value="${x.k}" ${x.k===rd?'selected':''}>${x.k===dayKey(new Date())?'Today':x.d.toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'})}</option>`).join('')}</select></div><div><label class="f" for="fRetWhen">Return pick-up time</label><select id="fRetWhen"><option value="">Choose a time</option>${ts.map(t=>`<option value="${t.toISOString()}" ${F.retWhen===t.toISOString()?'selected':''}>${fmtT(t.toISOString())}</option>`).join('')}</select></div></div>${ts.length?'':'<p class="small mute">No return times left that day. Try another day.</p>'}<p class="small mute">Times run every half hour.</p>`})():'<p class="small mute">Choose your pick-up time first, then your return.</p>'):''}
  </div>
+ <div class="card" id="meCard"><h3>Your details</h3><p class="small mute" style="margin:4px 0 0">${detailsOk()?'Welcome back. Your details are remembered on this device.':'So your captain can reach you about pick-up, weather or changes. We remember them on this device for next time, so there is no password.'}</p><label class="f" for="mN">Full name</label><input type="text" id="mN" autocomplete="name" value="${esc(S.user.name)}"><label class="f" for="mE">Email</label><input type="text" id="mE" inputmode="email" autocomplete="email" value="${esc(S.user.email||'')}"><label class="f" for="mP">Mobile number</label><input type="tel" id="mP" autocomplete="tel" placeholder="250-555-0123" value="${esc(S.user.phone)}"></div>
  ${q?`<div class="card"><div class="price"><div><div class="mute small">Total, charged when we confirm</div><div class="big">${money(q.total)}</div></div><div style="text-align:right"><div class="mute small">Trip time</div><b>about ${q.min} min</b></div></div>
   <ul class="lines">${q.L.map(([a,b])=>`<li><span>${esc(a)}</span><span>${money(b)}</span></li>`).join('')}</ul><p class="small" style="margin:6px 0 0">Includes a ${money(q.dep)} non-refundable deposit.</p>
   ${F.pax<6?`<div class="banner" style="margin:10px 0 0"><b>Your share can go down.</b> If other people join your trip, the cost is split by number of people and we refund the difference. For example, if ${Math.min(2,6-F.pax)} more join your ${F.pax}, your trip share drops to about ${money(q.trip*F.pax/(F.pax+Math.min(2,6-F.pax)))}.</div>`:''}
@@ -416,12 +417,12 @@ function vCharter(){
  <p class="demo">The owner confirms availability and weather before charging.</p></form>`;
 }
 function vAccount(){
- return`<h2>Account</h2><div class="card"><label class="f" for="uN">Name</label><input type="text" id="uN" value="${esc(S.user.name)}">${S.user.created?'':'<div class="banner warn">Finish your account: add your mobile number so your captain can reach you.</div>'}<label class="f" for="uP">Mobile number (required)</label><input type="tel" id="uP" value="${esc(S.user.phone)}">
+ return`<h2>Account</h2><div class="card"><label class="f" for="uN">Name</label><input type="text" id="uN" value="${esc(S.user.name)}">${S.user.created?'':'<div class="banner warn">Finish your account: add your mobile number so your captain can reach you.</div>'}<label class="f" for="uE">Email</label><input type="text" id="uE" inputmode="email" value="${esc(S.user.email||'')}"><label class="f" for="uP">Mobile number (required)</label><input type="tel" id="uP" value="${esc(S.user.phone)}">
  <label class="f">Favourite stops</label><div class="row">${WH.map(w=>`<button class="pill favt ${S.favs.includes(w.id)?'on':''}" data-id="${w.id}">${esc(w.s)}</button>`).join('')}</div>
  <div class="switch"><span>Text me when my boat is 5 minutes away</span><input type="checkbox" checked></div></div>
  <div class="card"><h3>Contact Sidney Water Taxi</h3><p>Call or text <b>250-217-4488</b><br>Email <b>sidneywatertaxi@gmail.com</b></p><div class="row"><a class="btn alt sm" style="text-align:center;text-decoration:none" href="tel:+12502174488">Call</a><a class="btn ghost sm" style="text-align:center;text-decoration:none" href="sms:+12502174488">Text</a></div><p class="small mute">24 ft Northwest Aluminum boat built in BC, licensed by Transport Canada for six passengers. Licensed captains with Marine First Aid. Serving Sidney and the Southern Gulf Islands. Don't see your island? We likely go there anyway.</p></div>
  <div class="card"><h3>Put this app on your phone</h3><p><b>iPhone:</b> open the link in Safari, tap the Share button, then <b>Add to Home Screen</b>.</p><p><b>Android:</b> open the link in Chrome, tap the ⋮ menu, then <b>Install app</b>.</p><p class="mute small">It opens full screen with its own icon, like any app.</p></div>
- ${LIVE?(LU?'<button class="btn ghost" id="lvOut2">Sign out</button>':''):'<button class="btn ghost" id="reset">Reset demo data</button>'}`;
+ ${LIVE?(LU&&!isAnon()?'<button class="btn ghost" id="lvOut2">Sign out</button>':''):'<button class="btn ghost" id="reset">Reset demo data</button>'}`;
 }
 
 /* owner views */
@@ -448,7 +449,7 @@ function vToday(){
 }
 function ownerRow(b){const boat=S.fleet.find(f=>f.id===b.boat),open=assignOpen===b.id,sk=b.cap?SK(b.cap):null;
  const defC=b.cap||callName(dayKey(new Date(b.when)));const cut=open?(b.split??(SK(defC)||{}).cut??50):0;
- return`<div class="trip"><div class="time">${fmtT(b.when)}${fmtD(b.when)!=='Today'?`<div class="small mute" style="font-family:Barlow;font-weight:400">${fmtD(b.when)}</div>`:''}</div><div><b>${esc(b.name)}</b> · ${esc(W(b.from).s)} → ${esc(W(b.to).s)}${b.stop?` via ${esc(W(b.stop).s)}`:''}<div class="small mute">${b.pax} pax${b.bikes?`, ${b.bikes} bikes`:''}${b.dog?', dog':''} · ${b.nm} nm${b.ret?` · return ${b.retFrom?`${esc(W(b.retFrom).s)} → ${esc(W(b.retTo).s)} `:''}${fmtD(b.ret)!==fmtD(b.when)?fmtD(b.ret)+' ':''}${fmtT(b.ret)}`:''}</div>${b.ok===false&&b.status!=='cancelled'?`<span class="tag requested">Confirm by ${b.created?fmtD(new Date(deadline(b)).toISOString())+' '+fmtT(new Date(deadline(b)).toISOString()):'soon'}</span> `:''}${b.expired?'<span class="tag cancelled">Expired</span> ':''}${b.ok===false?'':statusTag(b.status)} ${b.status!=='cancelled'&&b.paid===false&&b.ok!==false?'<span class="tag requested">Awaiting payment</span> ':''}${b.cap?`<span class="small">${esc(b.cap)} gets ${b.split}% (${money(pay(b))}), company keeps ${money(net(b)-pay(b))}</span>`:''}${b.declined?`<div class="small" style="color:var(--warn)">Declined by ${esc(b.declined)}. Offer it to someone else.</div>`:''}</div>
+ return`<div class="trip"><div class="time">${fmtT(b.when)}${fmtD(b.when)!=='Today'?`<div class="small mute" style="font-family:Barlow;font-weight:400">${fmtD(b.when)}</div>`:''}</div><div><b>${esc(b.name)}</b>${(()=>{const n=pastTrips(b);return n?` <span class="tag onway">Returning · ${n} past trip${n>1?'s':''}</span>`:''})()} · ${esc(W(b.from).s)} → ${esc(W(b.to).s)}${b.stop?` via ${esc(W(b.stop).s)}`:''}<div class="small mute">${b.pax} pax${b.bikes?`, ${b.bikes} bikes`:''}${b.dog?', dog':''} · ${b.nm} nm${b.ret?` · return ${b.retFrom?`${esc(W(b.retFrom).s)} → ${esc(W(b.retTo).s)} `:''}${fmtD(b.ret)!==fmtD(b.when)?fmtD(b.ret)+' ':''}${fmtT(b.ret)}`:''}</div>${b.ok===false&&b.status!=='cancelled'?`<span class="tag requested">Confirm by ${b.created?fmtD(new Date(deadline(b)).toISOString())+' '+fmtT(new Date(deadline(b)).toISOString()):'soon'}</span> `:''}${b.expired?'<span class="tag cancelled">Expired</span> ':''}${b.ok===false?'':statusTag(b.status)} ${b.status!=='cancelled'&&b.paid===false&&b.ok!==false?'<span class="tag requested">Awaiting payment</span> ':''}${b.cap?`<span class="small">${esc(b.cap)} gets ${b.split}% (${money(pay(b))}), company keeps ${money(net(b)-pay(b))}</span>`:''}${b.declined?`<div class="small" style="color:var(--warn)">Declined by ${esc(b.declined)}. Offer it to someone else.</div>`:''}</div>
  <div style="display:grid;gap:6px;justify-items:end"><b>${money(b.price)}</b>${b.ok===false&&b.status!=='cancelled'?`<button class="btn sm confirmb" data-id="${b.id}">Confirm trip</button>`:''}${b.refund?`<span class="small" style="color:var(--warn)">Refund ${money(b.refund)} due</span>`:''}${b.run?'<span class="small mute">Joined a shared ride</span>':''}${['requested','offered','confirmed'].includes(b.status)&&!b.run?`<button class="btn alt sm assignb" data-id="${b.id}">${b.cap?'Reassign':'Assign captain'}</button>`:''}${b.phone?`<button class="btn ghost sm callc" data-id="${b.id}">Call</button>`:''}${b.paid===false&&b.ok!==false&&b.status!=='cancelled'?`<button class="btn ghost sm markpaid" data-id="${b.id}">Mark paid</button>`:''}${b.status==='requested'||(b.ok===false&&b.status!=='cancelled')?`<button class="btn ghost sm decline" data-id="${b.id}">Decline</button>`:b.status==='confirmed'?`<button class="btn ghost sm complete" data-id="${b.id}">Mark done</button>`:''}</div>
  ${open?`<div class="card" style="grid-column:1/-1;margin:4px 0 0;background:var(--bg)"><div class="row"><div><label class="f" for="aC">Captain</label><select id="aC">${crew().map(x=>`<option ${x.n===defC?'selected':''}>${esc(x.n)}${x.n===callName(dayKey(new Date(b.when)))?' (on call)':''}</option>`).join('')}</select></div><div><label class="f" for="aBt">Boat</label><select id="aBt">${S.fleet.filter(f=>f.st!=='Maintenance'&&f.cap>=b.pax).map(f=>`<option value="${f.id}" ${f.id===b.boat?'selected':''}>${esc(f.n)}</option>`).join('')}</select></div></div>
  <label class="f" for="aS">Captain's share of this trip: <b id="aPct">${cut}%</b></label><input type="range" id="aS" min="0" max="100" step="5" value="${cut}" style="width:100%;accent-color:var(--red);min-height:44px" data-net="${net(b)}">
@@ -578,7 +579,7 @@ function render(){expireOld();
  const pend=S.bookings.filter(b=>b.ok===false&&b.status!=='cancelled').length+S.enquiries.filter(e=>e.status==='new').length;
  const nav=TABS[mode].map(([k,t])=>`<button data-t="${k}" class="${k===tab?'on':''}">${t}${mode==='owner'&&((k==='bookings'&&S.bookings.some(b=>b.status==='requested'))||(k==='enq'&&S.enquiries.some(e=>e.status==='new')))?' •':''}</button>`).join('');
  $('#tabs').innerHTML=nav;$('#bnav').innerHTML=nav;
- $('#who').textContent=mode==='owner'?(pend?`Owner (${pend})`:'Owner'):mode==='captain'?me:(LIVE&&LU?(S.user.name||'Account').split(' ')[0]:'Sign in');
+ $('#who').textContent=mode==='owner'?(pend?`Owner (${pend})`:'Owner'):mode==='captain'?me:(LIVE?(LU&&!isAnon()?(S.user.name||'Account').split(' ')[0]:'Crew / owner sign in'):'Sign in');
  $('#view').innerHTML=VIEWS[tab]();bind();drawRoute();
 }
 function bind(){
@@ -592,10 +593,12 @@ function bind(){
  on('#fDog','change',e=>{F.dog=e.target.checked});on('#fRet','change',e=>{F.ret=e.target.checked;if(F.ret){F.retFrom=F.to;F.retTo=F.from;F.retDay=F.day}render()});
  on('.pay','click',e=>{F.pay=e.currentTarget.dataset.k;render()});
  on('#fTerms','change',e=>{F.terms=e.target.checked;render()});
- on('#bookBtn','click',()=>{if(!S.user.created||!phoneOk(S.user.phone)){accountSheet(()=>$('#bookBtn').click());return}const open=6-F.pax;if(open<=0){book();return}
+ const needMe=()=>{if(!detailsOk()){toast('Please add your name, email and mobile number');const c=$('#meCard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return true}if(LIVE&&!LU){toast('Online booking is unavailable right now. Please call or text 250-217-4488.');return true}return false};
+ on('#mN,#mE,#mP','change',e=>{const k={mN:'name',mE:'email',mP:'phone'}[e.target.id];S.user[k]=e.target.value.trim();S.user.created=detailsOk();save();try{localStorage.setItem('swtMe',JSON.stringify({name:S.user.name,email:S.user.email,phone:S.user.phone}))}catch(x){}});
+ on('#bookBtn','click',()=>{if(needMe())return;const open=6-F.pax;if(open<=0){book();return}
   const sh=$('#sheet'),c=$('#sheetIn');c.innerHTML=`<h3>You're booking ${F.pax} of 6 seats</h3><p style="margin:8px 0">That leaves <b>${open} seat${open>1?'s':''} open</b> on this trip. Other passengers may fill ${open>1?'them':'it'}, as set out in the booking terms.</p><p class="small mute">If they do, your share of the trip goes down and we refund the difference.</p><button class="btn" id="cfOk">Confirm, leave ${open} seat${open>1?'s':''} open</button><button class="btn ghost" id="cfAdd" style="margin-top:8px">Add more people</button>`;sh.hidden=false;
   $('#cfOk').onclick=()=>{sh.hidden=true;book()};$('#cfAdd').onclick=()=>{sh.hidden=true;document.querySelector('[data-st="pax:1"]')?.focus()}});
- on('.join','click',e=>{if(!S.user.created||!phoneOk(S.user.phone)){const t=e.currentTarget;accountSheet(()=>t.click());return}joinSheet(S.runs.find(x=>x.id===e.currentTarget.dataset.id))});
+ on('.join','click',e=>{if(needMe())return;joinSheet(S.runs.find(x=>x.id===e.currentTarget.dataset.id))});
 
  on('#shareTrip','click',()=>toast('Live trip link copied for friends to follow (demo)'));on('#callSk','click',()=>toast('Opens a chat with your skipper (demo)'));
  on('#stars button','click',e=>{const n=+e.currentTarget.dataset.n;const b=S.bookings.find(x=>x.id===track.id);if(b){b.rating=n;save()}document.querySelectorAll('#stars button').forEach((s,i)=>s.classList.toggle('on',i<n))});
@@ -613,7 +616,7 @@ function bind(){
   S.enquiries.unshift({id:LIVE?nid('E'):'E'+(200+S.enquiries.length+1),name:xp==='crew'&&v('#cCo')?v('#cCo'):S.user.name,type:x.t,kind:xp,date:v('#cDate'),hrs:xp==='charter'?+v('#cHrs'):xp==='sunset'?2:xp==='birds'?3:0,guests:+v('#cG'),notes:d.filter(Boolean).join(' · '),status:'new',quote:est?Math.round(est*(1+S.pricing.gst/100)):0});
   save();xAdds=[];toast('Request sent. We usually reply within 2 hours.');render()});
  on('#cHrs','input',e=>{const c=$('#cEst');if(c)c.textContent=money((+e.target.value||0)*S.pricing.charterHr*(1+S.pricing.gst/100))});
- on('#uN','change',e=>{S.user.name=e.target.value;save()});on('#uP','change',e=>{S.user.phone=e.target.value;if(phoneOk(S.user.phone))S.user.created=true;save();render()});
+ on('#uN','change',e=>{S.user.name=e.target.value;save()});on('#uP','change',e=>{S.user.phone=e.target.value;S.user.created=detailsOk();save();render()});on('#uE','change',e=>{S.user.email=e.target.value.trim();S.user.created=detailsOk();save()});
  on('.favt','click',e=>{const id=e.currentTarget.dataset.id;S.favs=S.favs.includes(id)?S.favs.filter(x=>x!==id):[...S.favs,id].slice(-4);save();render()});
  on('#lvOut2','click',async()=>{await sb.auth.signOut()});on('#reset','click',()=>{S=SEED();save();track=null;render();toast('Demo data reset')});
  on('#pause','change',e=>{S.paused=e.target.checked;save();toast(S.paused?'All new bookings stopped':'Taking bookings again')});
@@ -687,7 +690,7 @@ function book(){
  const q=quote(F);if(!q||!F.when)return;
  if(slotWhy(new Date(F.when))){toast('That time was just taken. Please pick another.');F.when='';render();return}
  const when=F.when;
- const b={id:LIVE?nid('T'):'T'+(1040+S.bookings.length+1),name:S.user.name,from:F.from,to:F.to,stop:F.stop,when,pax:F.pax,bikes:F.bikes,dog:F.dog,ret:F.ret&&F.retWhen?F.retWhen:null,retFrom:F.ret&&F.retWhen?(F.retFrom||F.to):null,retTo:F.ret&&F.retWhen?(F.retTo||F.from):null,price:Math.round(q.total*100)/100,charged:0,ok:false,created:new Date().toISOString(),card:['apple','card'].includes(F.pay),fare:q.trip,retFare:q.ret,nm:+q.dist.toFixed(1),phone:S.user.phone,status:'requested',boat:'',rating:0,paid:false,pay:F.pay};
+ const b={id:LIVE?nid('T'):'T'+(1040+S.bookings.length+1),name:S.user.name,from:F.from,to:F.to,stop:F.stop,when,pax:F.pax,bikes:F.bikes,dog:F.dog,ret:F.ret&&F.retWhen?F.retWhen:null,retFrom:F.ret&&F.retWhen?(F.retFrom||F.to):null,retTo:F.ret&&F.retWhen?(F.retTo||F.from):null,price:Math.round(q.total*100)/100,charged:0,ok:false,created:new Date().toISOString(),card:['apple','card'].includes(F.pay),fare:q.trip,retFare:q.ret,nm:+q.dist.toFixed(1),phone:S.user.phone,email:S.user.email,status:'requested',boat:'',rating:0,paid:false,pay:F.pay};
  S.bookings.push(b);
  if(F.pax<6){S.runs=S.runs||[];S.runs.push({id:'R'+Date.now(),bid:b.id,booker:S.user.name,party:F.pax,joiners:[],price:q.trip,from:F.from,to:F.to,when,seats:6});S.runs.sort((x,y)=>new Date(x.when)-new Date(y.when))}
  save();F.when='';F.retWhen='';
@@ -707,6 +710,11 @@ function loop(){
 }
 let applying=false,intro=false;
 const phoneOk=v=>String(v||'').replace(/\D/g,'').length>=10;
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||'').trim());
+const detailsOk=()=>!!(String(S.user.name||'').trim()&&emailOk(S.user.email)&&phoneOk(S.user.phone));
+const isAnon=()=>!!(LU&&LU.is_anonymous);
+const ckey=b=>String(b.phone||'').replace(/\D/g,'').slice(-10),ekey=b=>String(b.email||'').trim().toLowerCase();
+const pastTrips=b=>{const p=ckey(b),e=ekey(b);if(!p&&!e)return 0;return S.bookings.filter(x=>x!==b&&x.status!=='cancelled'&&new Date(x.when)<new Date(b.when)&&((p&&ckey(x)===p)||(e&&ekey(x)===e))).length};
 function accountSheet(after){if(LIVE&&!LU){authSheet('up',after);return}const sh=$('#sheet'),c=$('#sheetIn');
  c.innerHTML=`<h3>Create your account</h3><p class="small mute" style="margin:4px 0 8px">We need a mobile number so your captain can reach you about pick-up, weather or changes.</p><form id="acForm"><label class="f" for="acN">Full name</label><input type="text" id="acN" required value="${esc(S.user.name)}" autocomplete="name"><label class="f" for="acP">Mobile number (required)</label><input type="tel" id="acP" required placeholder="250-555-0123" value="${esc(S.user.phone)}" autocomplete="tel"><label class="f" for="acE">Email for receipts (optional)</label><input type="text" id="acE" inputmode="email" value="${esc(S.user.email||'')}" autocomplete="email"><p class="small mute" id="acErr" style="color:var(--red)"></p><button class="btn">Create account${after?' and continue':''}</button></form><button class="btn ghost" id="acX" style="margin-top:8px">Not now</button>`;
  sh.hidden=false;$('#acX').onclick=()=>{sh.hidden=true};
@@ -722,11 +730,11 @@ function joinSheet(r){const sh=$('#sheet'),c=$('#sheetIn');let n=1,ok=false;
  <p class="small mute">${LIVE?'Nothing is charged now. Once the trip is confirmed you get a secure Square payment link.':'Your card is saved now and charged only when the trip is confirmed.'}</p><button class="btn" id="jGo" ${ok?'':'disabled'}>Request to join: ${money(tot)}</button><button class="btn ghost" id="jX" style="margin-top:8px">Cancel</button>`;
  $('#jm').onclick=()=>{n=Math.max(1,n-1);draw()};$('#jp').onclick=()=>{n=Math.min(left(r),n+1);draw()};$('#jT').onchange=e=>{ok=e.target.checked;draw()};$('#jX').onclick=()=>{sh.hidden=true};
  $('#jGo').onclick=()=>{if(!ok||n>left(r))return;const id=LIVE?nid('T'):'T'+(1040+S.bookings.length+1),amt=Math.round(tot*100)/100;
-  S.bookings.push({id,name:S.user.name,phone:S.user.phone,from:r.from,to:r.to,stop:'',when:r.when,pax:n,bikes:0,dog:false,ret:null,price:amt,charged:0,ok:false,created:new Date().toISOString(),card:true,fare:mine,nm:+nm(W(r.from),W(r.to)).toFixed(1),status:'requested',boat:'b1',rating:0,run:r.id,paid:false,pay:'card'});
+  S.bookings.push({id,name:S.user.name,phone:S.user.phone,email:S.user.email,from:r.from,to:r.to,stop:'',when:r.when,pax:n,bikes:0,dog:false,ret:null,price:amt,charged:0,ok:false,created:new Date().toISOString(),card:true,fare:mine,nm:+nm(W(r.from),W(r.to)).toFixed(1),status:'requested',boat:'b1',rating:0,run:r.id,paid:false,pay:'card'});
   r.joiners=r.joiners||[];r.joiners.push({bid:id,name:S.user.name,pax:n,pending:true});save();sh.hidden=true;render();toast(`Request sent for ${n} seat${n>1?'s':''}. You'll get a text when it's confirmed.`)}};
  draw();sh.hidden=false}
 function callSheet(b){const sh=$('#sheet'),c=$('#sheetIn'),ph=b.phone||'',dial=ph.replace(/[^\d+]/g,'');
- c.innerHTML=`<h3>Call ${esc(b.name)}</h3><p class="small mute" style="margin:4px 0">${esc(W(b.from).s)} → ${esc(W(b.to).s)}, ${fmtD(b.when)} ${fmtT(b.when)}</p>${ph?`<div class="big" style="font-family:'Barlow Condensed';font-size:40px;font-weight:600;margin:10px 0">${esc(ph)}</div>
+ c.innerHTML=`<h3>Call ${esc(b.name)}</h3><p class="small mute" style="margin:4px 0">${esc(W(b.from).s)} → ${esc(W(b.to).s)}, ${fmtD(b.when)} ${fmtT(b.when)}</p>${b.email?`<p class="small" style="margin:4px 0">Email: <a href="mailto:${esc(b.email)}">${esc(b.email)}</a></p>`:''}${ph?`<div class="big" style="font-family:'Barlow Condensed';font-size:40px;font-weight:600;margin:10px 0">${esc(ph)}</div>
  <a class="btn" style="display:block;text-align:center;text-decoration:none;line-height:24px" href="tel:${esc(dial)}">Call now</a><div class="row" style="margin-top:8px"><a class="btn ghost sm" style="text-align:center;text-decoration:none" href="sms:${esc(dial)}">Text</a><button class="btn ghost sm" id="clCopy">Copy number</button></div>`:'<p>No phone number on this booking.</p>'}<button class="btn ghost" id="clX" style="margin-top:8px">Close</button>`;
  sh.hidden=false;$('#clX').onclick=()=>{sh.hidden=true};const cp=$('#clCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(ph);toast('Number copied')}catch(e){toast(ph)}}}
 function showIntro(){intro=true;const sh=$('#sheet'),c=$('#sheetIn');
@@ -739,7 +747,7 @@ function showIntro(){intro=true;const sh=$('#sheet'),c=$('#sheetIn');
  <p class="small mute">Reopen this any time from Sign in. "Reset demo data" is under Account.</p>
  <button class="btn" id="inGo">Start as a customer</button>`;
  c.scrollTop=0;sh.hidden=false;$('#inSkip').onclick=()=>$('#inGo').click();$('#inGo').onclick=()=>{sh.hidden=true;try{localStorage.setItem('swtIntro2','1')}catch(e){}}}
-function openSheet(){if(LIVE){authSheet(LU?null:'in',null);return}
+function openSheet(){if(LIVE){authSheet(LU&&!isAnon()?null:'in',null);return}
  const sh=$('#sheet'),c=$('#sheetIn');
  c.innerHTML=applying?`<h3>Apply for crew access</h3><p class="small mute">The owner approves every crew account before it can see trips.</p><form id="apForm"><label class="f" for="apN">Full name</label><input type="text" id="apN" required><label class="f" for="apP">Mobile</label><input type="tel" id="apP" required><label class="f" for="apC">Certificates</label><input type="text" id="apC" placeholder="e.g. SVOP, Marine First Aid"><label class="f" for="apE">Earliest expiry date</label><input type="date" id="apE"><button class="btn alt" style="margin-top:12px">Send application</button></form><button class="btn ghost" id="shBack" style="margin-top:8px">Back</button>`
  :`<h3>Sign in</h3><p class="small mute" style="margin:4px 0 12px">Demo: pick who you are. The real app uses email and password, and each person only sees their own part.</p>
@@ -763,7 +771,8 @@ function BASE(){const s=SEED();['bookings','runs','enquiries','notes','offers','
 const clean=d=>{const o={...d};delete o._o;return o};
 function liveSave(){clearTimeout(pushT);pushT=setTimeout(push,250)}
 async function loadProfile(){LP=null;if(!LU){S.user={name:'',phone:'',email:'',created:false};me='';return}const{data}=await sb.from('profiles').select('*').eq('id',LU.id).maybeSingle();LP=data||{role:'customer',name:'',phone:''};
- S.user={name:LP.name||'',phone:LP.phone||'',email:LU.email||'',created:!!(LP.name&&phoneOk(LP.phone))}}
+ let rm={};if(isAnon()){try{rm=JSON.parse(localStorage.getItem('swtMe'))||{}}catch(x){}}
+ S.user={name:LP.name||rm.name||'',phone:LP.phone||rm.phone||'',email:LU.email||LP.email||rm.email||''};S.user.created=detailsOk()}
 async function pull(){const role=LP?LP.role:'anon',keep=S.favs;const base=BASE();CFGK.forEach(k=>S[k]=base[k]);
  const c=await sb.from('config').select('key,data');(c.data||[]).forEach(r=>{S[r.key]=r.data;cfgSent[r.key]=JSON.stringify(r.data)});
  let recs=[];
@@ -779,7 +788,7 @@ async function pull(){const role=LP?LP.role:'anon',keep=S.favs;const base=BASE()
 }
 async function push(){if(!LU||!LP||pushing){if(pushing)liveSave();return}pushing=true;const role=LP.role,own=role==='owner';let bad=0;
  try{
- if(S.user.name!==LP.name||S.user.phone!==LP.phone){const{error}=await sb.from('profiles').update({name:S.user.name,phone:S.user.phone}).eq('id',LU.id);if(!error){LP.name=S.user.name;LP.phone=S.user.phone}}
+ if(S.user.name!==LP.name||S.user.phone!==LP.phone||(isAnon()&&S.user.email!==LP.email)){const u={name:S.user.name,phone:S.user.phone};if(isAnon())u.email=S.user.email;const{error}=await sb.from('profiles').update(u).eq('id',LU.id);if(!error){LP.name=S.user.name;LP.phone=S.user.phone;if(isAnon())LP.email=S.user.email}}
  if(own){S.runs.forEach(r=>{r.confirmed=runPaid(r)});S.bookings.forEach(b=>{if(b.cap&&b.price!=null)b.crewPay=Math.round(pay(b)*100)/100});
   for(const k of CFGK){if(S[k]===undefined)continue;const j=JSON.stringify(S[k]);if(j!==cfgSent[k]){const{error}=await sb.from('config').upsert({key:k,data:S[k]});if(!error)cfgSent[k]=j;else bad++}}
   for(const x of S.skippers)if(x.uid&&x.ok!==false&&pendU.has(x.uid)){await sb.from('profiles').update({role:'crew',name:x.n}).eq('id',x.uid);pendU.delete(x.uid)}
@@ -808,19 +817,19 @@ function liveBoatPos(){if(!AISP)return null;const xy=P(AISP.lon,AISP.lat);if(!tr
 function liveTrackSrc(){if(!AISP)return{src:'stale',txt:'Waiting for the boat\'s AIS signal…'};const age=(Date.now()-new Date(AISP.t))/1000;
  return age>((S.ais||{}).stale||3)*60?{src:'stale',txt:`AIS signal delayed. Showing last known position from ${Math.round(age/60)} min ago.`}:{src:'AIS',txt:`Live position from the boat's AIS · updated ${Math.max(1,Math.round(age))} s ago`}}
 function authSheet(m,after){if(m)authMode=m;if(after!==undefined)authAfter=after;const sh=$('#sheet'),c=$('#sheetIn');
- if(LU){const r=LP?LP.role:'customer';
+ if(LU&&!isAnon()){const r=LP?LP.role:'customer';
   c.innerHTML=`<h3>Signed in</h3><p class="small mute" style="margin:4px 0 12px">${esc(S.user.name||LU.email)} · ${esc(LU.email)}</p>
   ${r==='owner'?`<button class="btn alt lvMode" data-r="owner" style="margin-bottom:8px">Owner view</button>`:''}${r==='crew'?`<button class="btn alt lvMode" data-r="captain" style="margin-bottom:8px">Crew view</button>`:''}
   ${r==='crew_pending'?'<div class="banner warn" style="margin-bottom:8px">Your crew application is waiting for the owner to approve it.</div>':''}
   <button class="btn ghost lvMode" data-r="ride" style="margin-bottom:8px">Customer view</button><button class="btn ghost" id="lvOut">Sign out</button><button class="btn ghost" id="shX" style="margin-top:8px">Close</button>`}
  else{const up=authMode==='up',crw=authMode==='crew';
   c.innerHTML=`<h3>${up?'Create your account':crw?'Apply for crew access':'Sign in'}</h3>
-  <p class="small mute" style="margin:4px 0 8px">${up?'We need a mobile number so your captain can reach you about pick-up, weather or changes.':crw?'The owner approves every crew account before it can see trips.':'Customers, crew and the owner all sign in here.'}</p>
+  <p class="small mute" style="margin:4px 0 8px">${up?'We need a mobile number so your captain can reach you about pick-up, weather or changes.':crw?'The owner approves every crew account before it can see trips.':'For crew and the owner. Customers don\'t need to sign in: just book.'}</p>
   <form id="lvForm">${up||crw?`<label class="f" for="lvN">Full name</label><input type="text" id="lvN" required autocomplete="name"><label class="f" for="lvP">Mobile number (required)</label><input type="tel" id="lvP" required autocomplete="tel" placeholder="250-555-0123">`:''}
   ${crw?'<label class="f" for="lvC">Certificates</label><input type="text" id="lvC" placeholder="e.g. SVOP, Marine First Aid"><label class="f" for="lvX">Earliest expiry date</label><input type="date" id="lvX">':''}
   <label class="f" for="lvE">Email</label><input type="text" id="lvE" inputmode="email" required autocomplete="email"><label class="f" for="lvW">Password</label><input type="password" id="lvW" required minlength="8" autocomplete="${up||crw?'new-password':'current-password'}">
   <p class="small" id="lvErr" style="color:#b3261e;min-height:1em"></p><button class="btn ${crw?'alt':''}">${up?'Create account':crw?'Send application':'Sign in'}</button></form>
-  ${up||crw?'<button class="btn ghost lvTo" data-m="in" style="margin-top:8px">I already have an account</button>':'<button class="btn ghost lvTo" data-m="up" style="margin-top:8px">New here? Create an account</button><button class="btn ghost sm" id="lvForgot" style="margin-top:8px">Forgot password</button><button class="btn ghost sm lvTo" data-m="crew" style="margin-top:8px">Crew? Apply for access</button>'}
+  ${up||crw?'<button class="btn ghost lvTo" data-m="in" style="margin-top:8px">I already have an account</button>':'<button class="btn ghost sm" id="lvForgot" style="margin-top:8px">Forgot password</button><button class="btn ghost sm lvTo" data-m="crew" style="margin-top:8px">Crew? Apply for access</button>'}
   <button class="btn ghost" id="shX" style="margin-top:8px">Close</button>`}
  sh.hidden=false;
  c.querySelectorAll('.lvTo').forEach(b=>b.onclick=()=>authSheet(b.dataset.m));
@@ -836,10 +845,14 @@ function authSheet(m,after){if(m)authMode=m;if(after!==undefined)authAfter=after
    if(!data.session){c.innerHTML='<h3>Check your email</h3><p>We sent a link to <b>'+esc(em)+'</b>. Tap it to finish creating your account, then come back here.</p><button class="btn" id="shX">OK</button>';$('#shX').onclick=()=>{sh.hidden=true};return}}
   sh.hidden=true}catch(x){er.textContent=x.message||'Something went wrong. Try again.'}finally{btn.disabled=false}}}
 async function liveBoot(){sb=supabase.createClient(SWT_CFG.url,SWT_CFG.key);S=BASE();render();
- const{data}=await sb.auth.getSession();LU=data.session?data.session.user:null;await loadProfile();await pull();
+ const{data}=await sb.auth.getSession();LU=data.session?data.session.user:null;
+ if(!LU){const a=await sb.auth.signInAnonymously();if(a.error)console.warn('Guest booking unavailable: turn on anonymous sign-ins in Supabase',a.error);LU=a.data&&a.data.user||null}
+ await loadProfile();await pull();
  if(LP&&LP.role==='owner'){mode='owner';tab='today'}else if(LP&&LP.role==='crew'){mode='captain';tab='mytrips'}render();
- sb.auth.onAuthStateChange(async(ev,ses)=>{const u=ses?ses.user:null;if((u&&u.id)===(LU&&LU.id))return;LU=u;await loadProfile();await pull();
-  if(!LU){mode='ride';tab='book';toast('Signed out')}else{if(LP.role==='owner'){mode='owner';tab='today'}else if(LP.role==='crew'){mode='captain';tab='mytrips'}else mode='ride';toast('Signed in as '+(S.user.name||LU.email));const a=authAfter;authAfter=null;if(a&&mode==='ride')setTimeout(a,50)}
+ sb.auth.onAuthStateChange(async(ev,ses)=>{const u=ses?ses.user:null;if((u&&u.id)===(LU&&LU.id))return;
+  if(!u){LU=null;mode='ride';tab='book';toast('Signed out');setTimeout(()=>sb.auth.signInAnonymously(),0);await loadProfile();await pull();render();return}
+  LU=u;await loadProfile();await pull();
+  if(isAnon()){mode='ride'}else{if(LP.role==='owner'){mode='owner';tab='today'}else if(LP.role==='crew'){mode='captain';tab='mytrips'}else mode='ride';toast('Signed in as '+(S.user.name||LU.email));const a=authAfter;authAfter=null;if(a&&mode==='ride')setTimeout(a,50)}
   render()});
  sb.channel('swt').on('postgres_changes',{event:'*',schema:'public',table:'records'},soon).on('postgres_changes',{event:'*',schema:'public',table:'config'},soon).subscribe();
  fetchAIS();setInterval(fetchAIS,30000)}
