@@ -46,6 +46,9 @@ main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;max
 .tabs{display:flex;gap:4px;margin:0 0 16px;overflow-x:auto}
 .tabs button{border:1px solid var(--line);background:var(--card);padding:9px 14px;border-radius:10px;min-height:44px;white-space:nowrap;font-weight:500}
 .picks .pill{flex:0 0 auto;min-width:84px;justify-content:center}.pill:disabled{opacity:.45;cursor:not-allowed}
+.wheels{display:flex;gap:8px;margin-top:8px}.wh-col{flex:1;min-width:0}.wh-lbl{font-size:13px;color:var(--mute);text-align:center;margin-bottom:4px}.wh-sep{align-self:end;padding-bottom:50px;font-weight:600}
+.wheel{height:132px;overflow-y:auto;scroll-snap-type:y mandatory;padding:44px 0;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--card);scrollbar-width:none;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}.wheel::-webkit-scrollbar{display:none}.wheel:focus-visible{outline:2px solid var(--ink)}
+.wi{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:18px;color:var(--mute);cursor:pointer;user-select:none}.wi.on{color:var(--ink);font-weight:600;background:var(--sea);border-radius:8px;margin:0 4px}
 .tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 label.f{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
@@ -128,22 +131,32 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+n.toFixed(2);
 const WH=[
- {id:'bw',n:'Sidney – Beacon Wharf',s:'Sidney',lon:-123.396,lat:48.6505,a:'l'},
+ {id:'bw',n:'Sidney – Beacon Wharf',s:'Sidney',lon:-123.396,lat:48.6505,a:'l',gone:true},
  {id:'ps',n:'Port Sidney Marina',s:'Port Sidney',lon:-123.3935,lat:48.657,a:'t'},
  {id:'sp',n:'Sidney Island – Sidney Spit',s:'Sidney Island',lon:-123.336,lat:48.646,a:'r'},
+ {id:'sm',n:'Sidney Island – Residential Marina',s:'Sidney Is. Marina',lon:-123.288,lat:48.608,a:'r'},
  {id:'ji',n:'James Island',s:'James Is.',lon:-123.352,lat:48.606,a:'r'},
  {id:'pi',n:'Portland Island',s:'Portland Is.',lon:-123.372,lat:48.726,a:'l'},
  {id:'cc',n:'Canoe Cove Marina',s:'Canoe Cove',lon:-123.402,lat:48.688,a:'l'},
  {id:'th',n:'Tsehum Harbour (home port)',s:'Tsehum Hbr',lon:-123.404,lat:48.674,a:'l'},
  {id:'br',n:'Brentwood Bay',s:'Brentwood Bay',lon:-123.468,lat:48.578,a:'r'},
  {id:'vi',n:'Victoria Inner Harbour',s:'Victoria ↓',lon:-123.371,lat:48.423,a:'r'},
- {id:'pw',n:'Pender – Port Washington',s:'Port Washington',lon:-123.321,lat:48.812,a:'l'},
+ {id:'pw',n:'Pender – Port Washington',s:'Port Washington',lon:-123.347,lat:48.821,a:'l'},
  {id:'pc',n:'Pender – Poets Cove',s:'Poets Cove',lon:-123.229,lat:48.748,a:'b'},
+ {id:'ob',n:'Pender – Otter Bay',s:'Otter Bay',lon:-123.341,lat:48.794,a:'l'},
+ {id:'tb',n:'Pender – Thieves Bay',s:'Thieves Bay',lon:-123.313,lat:48.771,a:'l'},
+ {id:'pb',n:'Pender – Port Browning',s:'Port Browning',lon:-123.275,lat:48.777,a:'r'},
+ {id:'hb',n:'Pender – Hope Bay',s:'Hope Bay',lon:-123.277,lat:48.808,a:'t'},
  {id:'ff',n:'Salt Spring – Fulford Harbour',s:'Fulford',lon:-123.451,lat:48.770,a:'l'},
  {id:'gn',n:'Salt Spring – Ganges',s:'Ganges',lon:-123.497,lat:48.855,a:'l'},
  {id:'mb',n:'Mayne – Miners Bay',s:'Miners Bay',lon:-123.300,lat:48.853,a:'r'},
+ {id:'mq',n:'Galiano – Montague Harbour',s:'Montague Hbr',lon:-123.395,lat:48.895,a:'l'},
+ {id:'sb',n:'Galiano – Sturdies Bay',s:'Sturdies Bay',lon:-123.321,lat:48.880,a:'l'},
  {id:'lh',n:'Saturna – Lyall Harbour',s:'Lyall Hbr',lon:-123.200,lat:48.797,a:'t'},
  {id:'pr',n:'Piers Island',s:'Piers Is.',lon:-123.418,lat:48.705,a:'l'},
+ {id:'kn',n:'Knapp Island',s:'Knapp Is.',lon:-123.392,lat:48.703,a:'r'},
+ {id:'py',n:'Pym Island',s:'Pym Is.',lon:-123.376,lat:48.696,a:'r'},
+ {id:'sw',n:'Swartz Bay – CRD Dock',s:'Swartz Bay',lon:-123.410,lat:48.695,a:'l'},
  {id:'mo',n:'Moresby Island',s:'Moresby Is.',lon:-123.318,lat:48.722,a:'r'},
  {id:'pv',n:'Prevost Island',s:'Prevost Is.',lon:-123.382,lat:48.832,a:'r'},
  {id:'sa',n:'Samuel Island',s:'Samuel Is.',lon:-123.215,lat:48.823,a:'t'},
@@ -151,7 +164,7 @@ const WH=[
  {id:'tu',n:'Tumbo Island',s:'Tumbo Is.',lon:-123.065,lat:48.792,a:'t'},
  {id:'go',n:'Gossip Island',s:'Gossip Is.',lon:-123.316,lat:48.889,a:'r'},
  {id:'pk',n:'Parker Island',s:'Parker Is.',lon:-123.405,lat:48.876,a:'l'},
- {id:'wi',n:'Wise Island',s:'Wise Is.',lon:-123.352,lat:48.872,a:'b'},
+ {id:'wi',n:'Wise Island',s:'Wise Is.',lon:-123.452,lat:48.928,a:'l'},
  {id:'wa',n:'Wallace Island',s:'Wallace',lon:-123.555,lat:48.942,a:'r',off:1},
  {id:'se',n:'Secretary Islands',s:'Secretary',lon:-123.572,lat:48.960,a:'r',off:1},
  {id:'sc',n:'Secret Island',s:'Secret Is.',lon:-123.565,lat:48.953,a:'r',off:1},
@@ -162,7 +175,8 @@ const HOME='th';// home port: where the boat docks and starts each trip
 const LAND=[
  [[-123.60,48.40],[-123.36,48.40],[-123.37,48.45],[-123.36,48.52],[-123.38,48.58],[-123.39,48.62],[-123.398,48.648],[-123.396,48.668],[-123.405,48.69],[-123.44,48.70],[-123.47,48.685],[-123.48,48.63],[-123.472,48.58],[-123.49,48.565],[-123.51,48.60],[-123.53,48.66],[-123.55,48.70],[-123.60,48.72]],
  [[-123.47,48.74],[-123.40,48.765],[-123.44,48.776],[-123.42,48.80],[-123.47,48.84],[-123.49,48.858],[-123.52,48.90],[-123.60,48.90],[-123.57,48.80],[-123.53,48.75]],
- [[-123.36,48.805],[-123.31,48.775],[-123.25,48.745],[-123.215,48.74],[-123.235,48.765],[-123.29,48.818],[-123.335,48.835]],
+ [[-123.36,48.805],[-123.31,48.775],[-123.2830,48.7615],[-123.2495,48.7790],[-123.29,48.818],[-123.335,48.835]],
+ [[-123.2710,48.7555],[-123.25,48.745],[-123.215,48.74],[-123.235,48.765],[-123.2433,48.7730]],
  [[-123.335,48.858],[-123.28,48.843],[-123.235,48.828],[-123.255,48.865],[-123.31,48.875]],
  [[-123.215,48.80],[-123.17,48.77],[-123.08,48.775],[-123.14,48.805],[-123.19,48.822]],
  [[-123.338,48.648],[-123.31,48.635],[-123.28,48.60],[-123.295,48.585],[-123.325,48.61],[-123.33,48.63]],
@@ -170,17 +184,17 @@ const LAND=[
  [[-123.385,48.732],[-123.362,48.73],[-123.358,48.715],[-123.378,48.712]],
  [[-123.33,48.735],[-123.305,48.728],[-123.31,48.71],[-123.33,48.712]],
  [[-123.42,48.84],[-123.37,48.825],[-123.36,48.835],[-123.40,48.85]],
- [[-123.40,48.95],[-123.33,48.905],[-123.30,48.875],[-123.27,48.88],[-123.33,48.93],[-123.38,48.96]],
+ [[-123.305,48.876],[-123.33,48.905],[-123.37,48.94],[-123.42,48.98],[-123.50,48.99],[-123.46,48.95],[-123.43,48.915],[-123.41,48.895],[-123.385,48.884],[-123.345,48.874]],
  [[-123.08,48.795],[-123.05,48.788],[-123.055,48.80],[-123.075,48.80]],
  [[-123.098,48.800],[-123.088,48.797],[-123.09,48.803]]];
-const B={lo0:-123.53,lo1:-123.04,la0:48.565,la1:48.90},K=1500,KX=Math.cos(48.7*Math.PI/180);
+const B={lo0:-123.53,lo1:-123.04,la0:48.565,la1:48.96},K=1500,KX=Math.cos(48.7*Math.PI/180);
 const CW=(B.lo1-B.lo0)*KX*K,CH=(B.la1-B.la0)*K;
 const P=(lon,lat)=>[(lon-B.lo0)*KX*K,(B.la1-Math.max(lat,B.la0+0.004))*K];
 const nm=(a,b)=>{const r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lon-a.lon)*r,h=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*3440.065*Math.asin(Math.sqrt(h))*1.25};
 
 const now=new Date();const at=(h,m,d=0)=>{const t=new Date(now);t.setDate(t.getDate()+d);t.setHours(h,m,0,0);return t.toISOString()};
 const dk=i=>{const d=new Date();d.setDate(d.getDate()+i);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-function hist(){const out=[],ids=['bw','ps','cc','sp','ji','pw','pc','gn','mb','lh','pi','mo'],names=['Ruth A.','Liam B.','Sofia C.','Owen D.','Grace E.','Noah F.','Ava G.','Eli H.','Maya J.','Ben K.'],caps=[['You (owner)',100],['Jesse T.',40],['Morgan L.',45]];let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+function hist(){const out=[],ids=['th','ps','cc','sp','ji','pw','pc','gn','mb','lh','pi','mo'],names=['Ruth A.','Liam B.','Sofia C.','Owen D.','Grace E.','Noah F.','Ava G.','Eli H.','Maya J.','Ben K.'],caps=[['You (owner)',100],['Jesse T.',40],['Morgan L.',45]];let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
  for(let d=95;d>=1;d--){const n=rnd()<.45?1:rnd()<.5?2:0;for(let k=0;k<n;k++){const a=ids[Math.floor(rnd()*3)],z=ids[3+Math.floor(rnd()*9)],ret=rnd()<.4,c=caps[Math.floor(rnd()*3)],t=new Date();t.setDate(t.getDate()-d);t.setHours(8+Math.floor(rnd()*10),rnd()<.5?0:30,0,0);
   const st=rnd()<.09?'cancelled':'done',miles=+nm(W(a),W(z)).toFixed(1);out.push({id:'H'+(5000+out.length),name:names[Math.floor(rnd()*names.length)],phone:'250-555-0'+(100+Math.floor(rnd()*99)),from:a,to:z,stop:'',when:t.toISOString(),pax:1+Math.floor(rnd()*5),bikes:0,dog:false,ret:ret?new Date(+t+5*36e5).toISOString():null,price:ret?525:273,nm:miles,status:st,boat:'b1',rating:st==='done'?4+Math.round(rnd()):0,cap:c[0],split:c[1]})}}
  return out}
@@ -189,22 +203,22 @@ const nid=p=>p+Date.now().toString(36).toUpperCase()+Math.random().toString(36).
 const SEED=()=>({paused:false,notes:[],ais:{stale:3},books:{burn:38,fuel:2.05,speed:20,idle:0.25,engStart:650,lastService:null,interval:100,expenses:[{id:'X1',date:dk(-60),cat:'Insurance',amt:1850,gst:0,note:'Annual hull and liability'},{id:'X2',date:dk(-42),cat:'Maintenance',amt:640,gst:30.48,note:'100-hour service'},{id:'X3',date:dk(-30),cat:'Moorage',amt:420,gst:20,note:'Port Sidney monthly'},{id:'X4',date:dk(-12),cat:'Fuel (actual)',amt:512.4,gst:24.4,note:'Fuel dock receipt'},{id:'X5',date:dk(-2),cat:'Moorage',amt:420,gst:20,note:'Port Sidney monthly'}]},roster:[{id:'O1',n:'Jesse T.',from:dk(2),to:dk(3),kind:'On call'},{id:'O2',n:'Morgan L.',from:dk(10),to:dk(16),kind:'Covering for owner'}],offers:[{id:'A1',n:'Morgan L.',from:dk(5),to:dk(6),note:'Free all weekend',status:'new'}],avail:{expire:24,lead:120,open:7,close:20,gap:60,blocks:[{id:'K1',start:at(12,0,1),end:at(14,0,1),why:'Fuel and maintenance'},{id:'K2',start:at(0,0,10),end:at(0,0,17),why:'Haul-out and boat service'}]},pricing:{ride:240,fee:20,join:43,stopFee:0,nightPct:0,nightFrom:20,nightTo:7,charterHr:250,gst:5},
  fleet:[{id:'b1',n:'Sidney Water Taxi',mmsi:'316041376',cap:6,sk:'You (owner)',st:'Available'}],
  skippers:[{n:'You (owner)',cert:'Transport Canada licence + Marine First Aid',exp:'2027-01-12',ph:'250-217-4488',cut:100,owner:1},{n:'Jesse T.',cert:'SVOP + Marine First Aid',exp:'2027-06-30',ph:'250-555-0123',cut:40},{n:'Morgan L.',cert:'Master Limited + Marine First Aid',exp:'2027-03-15',ph:'250-555-0168',cut:45},{n:'Casey R.',cert:'SVOP',exp:'2027-09-01',ph:'250-555-0190',cut:40,ok:false,email:'casey@example.com'}],issues:[],
- runs:[{id:'R1',paid:true,booker:'Priya S.',party:3,joiners:[{name:'Sam W.',pax:1}],price:240,from:'bw',to:'sp',when:at(8,0,1),seats:6},{id:'R2',paid:true,booker:'Dave K.',party:2,joiners:[],price:240,from:'sp',to:'bw',when:at(16,30,1),seats:6},{id:'R4',bid:'T1046',booker:'Leo M.',party:2,joiners:[],price:240,from:'bw',to:'gn',when:at(13,0,2),seats:6},{id:'R3',paid:true,booker:'Nora P.',party:5,joiners:[{name:'Ivy C.',pax:1}],price:240,from:'bw',to:'pw',when:at(10,0,3),seats:6}],routes:{},
- user:{name:'Alex Morgan',phone:'',email:'',created:false},favs:['bw','sp','gn'],
+ runs:[{id:'R1',paid:true,booker:'Priya S.',party:3,joiners:[{name:'Sam W.',pax:1}],price:240,from:'th',to:'sp',when:at(8,0,1),seats:6},{id:'R2',paid:true,booker:'Dave K.',party:2,joiners:[],price:240,from:'sp',to:'th',when:at(16,30,1),seats:6},{id:'R4',bid:'T1046',booker:'Leo M.',party:2,joiners:[],price:240,from:'th',to:'gn',when:at(13,0,2),seats:6},{id:'R3',paid:true,booker:'Nora P.',party:5,joiners:[{name:'Ivy C.',pax:1}],price:240,from:'th',to:'pw',when:at(10,0,3),seats:6}],routes:{},
+ user:{name:'Alex Morgan',phone:'',email:'',created:false},favs:['th','sm','sp','gn'],
  bookings:[
   ...hist(),
-  {id:'T1046',ok:false,name:'Leo M.',phone:'250-555-0134',from:'bw',to:'gn',stop:'',when:at(13,0,2),pax:2,bikes:0,dog:false,ret:null,price:273.00,nm:12.3,status:'requested',boat:'',rating:0,paid:false,pay:'board'},
-  {id:'T1041',name:'Priya S.',phone:'250-555-0112',from:'bw',to:'sp',stop:'',when:at(9,30),pax:4,bikes:2,dog:false,ret:at(16,0),price:525.00,nm:1.7,status:'done',boat:'b1',rating:5,cap:'You (owner)',split:100},
+  {id:'T1046',ok:false,name:'Leo M.',phone:'250-555-0134',from:'th',to:'gn',stop:'',when:at(13,0,2),pax:2,bikes:0,dog:false,ret:null,price:273.00,nm:12.3,status:'requested',boat:'',rating:0,paid:false,pay:'board'},
+  {id:'T1041',name:'Priya S.',phone:'250-555-0112',from:'th',to:'sp',stop:'',when:at(9,30),pax:4,bikes:2,dog:false,ret:at(16,0),price:525.00,nm:1.7,status:'done',boat:'b1',rating:5,cap:'You (owner)',split:100},
   {id:'T1042',name:'Ken L.',phone:'778-555-0156',from:'ps',to:'gn',stop:'',when:at(11,15),pax:2,bikes:0,dog:true,ret:null,price:273.00,nm:12.1,status:'done',boat:'b1',rating:4,cap:'Jesse T.',split:40},
   {id:'T1043',name:'Marie D.',phone:'250-555-0181',from:'cc',to:'pc',stop:'pi',when:at(14,0),pax:5,bikes:0,dog:false,ret:null,price:273.00,nm:10.6,status:'confirmed',boat:'b1',cap:'Jesse T.',split:45},
-  {id:'T1044',ok:false,name:'Tom R.',phone:'604-555-0147',from:'bw',to:'vi',stop:'',when:at(17,45),pax:3,bikes:0,dog:false,ret:null,price:273.00,nm:18.9,status:'requested',boat:''},
-  {id:'T1045',name:'Alex Morgan',phone:'250-555-0199',from:'bw',to:'mb',stop:'',when:at(10,0,2),pax:2,bikes:2,dog:false,ret:at(17,0,2),price:525.00,nm:13.4,status:'offered',boat:'b1',cap:'Jesse T.',split:40}],
+  {id:'T1044',ok:false,name:'Tom R.',phone:'604-555-0147',from:'th',to:'vi',stop:'',when:at(17,45),pax:3,bikes:0,dog:false,ret:null,price:273.00,nm:18.9,status:'requested',boat:''},
+  {id:'T1045',name:'Alex Morgan',phone:'250-555-0199',from:'th',to:'mb',stop:'',when:at(10,0,2),pax:2,bikes:2,dog:false,ret:at(17,0,2),price:525.00,nm:13.4,status:'offered',boat:'b1',cap:'Jesse T.',split:40}],
  enquiries:[{id:'E201',name:'Lena W.',type:'Romantic sunset tour',kind:'sunset',date:at(19,0,9).slice(0,10),hrs:2,guests:2,notes:'Bubbly and charcuterie board · Proposal setup · 10th anniversary, it is a surprise!',status:'new',quote:630},{id:'E203',name:'Salish Marine Services',type:'Crew movement',kind:'crew',date:at(6,0,1).slice(0,10),hrs:0,guests:5,notes:'Sidney to MV Coast Trader, anchored off James Is. · at 05:30 · 250 kg gear · Crew change rotation · invoice account',status:'new',quote:0},{id:'E204',name:'Peninsula Birders Club',type:'Bird watching',kind:'birds',date:at(8,0,5).slice(0,10),hrs:3,guests:6,notes:'Early morning (best for birds) · Naturalist guide',status:'quoted',quote:499},
   {id:'E202',name:'Harbourview Dental',type:'Private charter',kind:'charter',date:at(10,0,20).slice(0,10),hrs:5,guests:6,notes:'Team day: Sidney to Ganges market, lunch, back by 4.',status:'quoted',quote:1313}]});
 let S;try{S=JSON.parse(localStorage.getItem('swt19'))||SEED()}catch(e){S=SEED()}
 const save=()=>{if(LIVE){liveSave();return}try{localStorage.setItem('swt19',JSON.stringify(S))}catch(e){}};
 
-let mode='ride',tab='book',F={from:'bw',to:'sp',stop:'',now:false,day:'',when:'',pax:2,bikes:0,dog:false,ret:false,retFrom:'',retTo:'',retDay:'',retWhen:'',pay:'apple',share:true},pickNext='to',track=null,rateId=null;
+let mode='ride',tab='book',F={from:'th',to:'sm',stop:'',now:false,day:'',when:'',pax:2,bikes:0,dog:false,ret:false,retFrom:'',retTo:'',retDay:'',retWhen:'',pay:'apple',share:true},pickNext='to',track=null,rateId=null;
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
 const hhLbl=v=>{const h=Math.floor(v)%24,m=v%1?'30':'00';return `${h%12||12}:${m} ${h<12?'AM':'PM'}`};
 const hhOpts=(sel,a,b)=>{let o='';for(let v=a;v<=b;v+=0.5)o+=`<option value="${v}" ${+sel===v?'selected':''}>${v===24?'Midnight':hhLbl(v)}</option>`;return o};
@@ -231,6 +245,8 @@ function quote(f){
 const g1=()=>1+S.pricing.gst/100;
 const jpax=r=>(r.joiners||[]).reduce((t,j)=>t+j.pax,0)+(r.joins||0);
 const left=r=>r.seats-r.party-jpax(r);
+const seatIco=(on)=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="7" r="4.2" fill="${on?'#124e5c':'none'}" stroke="#124e5c" stroke-width="1.6"${on?'':' stroke-dasharray="2.4 2"'}/><path d="M3.5 22v-3.2A6.3 6.3 0 0 1 9.8 12.5h4.4a6.3 6.3 0 0 1 6.3 6.3V22z" fill="${on?'#124e5c':'none'}" stroke="#124e5c" stroke-width="1.6"${on?'':' stroke-dasharray="2.4 2"'}/></svg>`;
+const seatRow=r=>{const t=r.seats,u=Math.max(0,Math.min(t,t-left(r)));return `<div class="seatrow" role="img" aria-label="${u} of ${t} seats taken" style="display:flex;gap:3px;margin:6px 0 2px">${Array.from({length:t},(_,i)=>seatIco(i<u)).join('')}</div>`};
 function shares(r,extra){const js=(r.joiners||[]).filter(j=>!j.pending);if(extra)js.push({pax:extra});const tot=r.party+js.reduce((t,j)=>t+j.pax,0),price=r.price||S.pricing.ride,sf=j=>Math.max(S.pricing.join,price*j.pax/tot);
  return{first:price*r.party/tot,joiners:js.map(sf),sf,tot}}
 function recalc(r){const sh=shares(r),fee=S.pricing.fee,g=g1();
@@ -258,14 +274,25 @@ const pad=n=>String(n).padStart(2,'0');
 const dayKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const earliest=()=>new Date(Date.now()+A().lead*6e4);
 const fmtLead=m=>m<60?`${m} minutes`:m<1440?`${+(m/60).toFixed(1)} hour${m===60?'':'s'}`:`${+(m/1440).toFixed(1)} day${m===1440?'':'s'}`;
+function setWhen(){const[y,m,d]=F.day.split('-').map(Number);F.when=new Date(y,m-1,d,Math.floor(F.hm),F.hm%1?30:0).toISOString()}
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const wheelHtml=(id,lbl,items,sel)=>`<div class="wh-col"><div class="wh-lbl">${lbl}</div><div class="wheel" id="${id}" tabindex="0" role="listbox" aria-label="${lbl}">${items.map(([v,t])=>`<div class="wi${String(v)===String(sel)?' on':''}" data-v="${v}" role="option">${t}</div>`).join('')}</div></div>`;
+function wheelSet(id,v){const ret=id[0]==='r',kk=id[1];let[y,m,d]=(ret?F.retDay:F.day).split('-').map(Number);v=+v;
+ if(kk==='D')d=v;if(kk==='M')m=v;if(kk==='Y')y=v;
+ d=Math.min(d,new Date(y,m,0).getDate());let k=`${y}-${pad(m)}-${pad(d)}`;const mn=ret?F.day:dayKey(new Date());if(k<mn)k=mn;
+ if(ret){F.retDay=k;if(kk==='H')F.retHm=v+(F.retHm%1);if(kk==='N')F.retHm=Math.floor(F.retHm)+v/60}
+ else{F.day=k;if(kk==='H')F.hm=v+(F.hm%1);if(kk==='N')F.hm=Math.floor(F.hm)+v/60;F.retDay=F.day;F.retHm=null}
+ F.retWhen='';wFocus=id;render()}
+let wFocus='';
+function nextOpen(){const from=new Date(F.when);for(let i=0;i<60;i++){const dt=new Date(from.getFullYear(),from.getMonth(),from.getDate()+i);const t=daySlots(dayKey(dt)).find(x=>x>=from);if(t)return t}return null}
+const whyText=w=>({paused:'We have paused new bookings for now. Please call 250-217-4488.','too soon':`That time is too soon. We need at least ${fmtLead(A().lead)} notice.`,closed:'That time is outside our booking hours.',blocked:'We are not available at that time.',booked:'The boat is already booked around that time.'})[w]||'That time is not available.';
 function slotWhy(t){const a=A();
  if(S.paused)return 'paused';if(t<earliest())return 'too soon';
- const h=t.getHours()+t.getMinutes()/60;if(h<a.open||h>a.close-0.5)return 'closed';
  if(a.blocks.some(k=>t>=new Date(k.start)&&t<new Date(k.end)))return 'blocked';
  const busy=S.bookings.filter(b=>b.status!=='cancelled'&&!b.run).flatMap(b=>[b.when,b.ret].filter(Boolean));
  if(busy.some(w=>Math.abs(new Date(w)-t)<a.gap*6e4))return 'booked';
  return ''}
-function daySlots(day){const[y,m,d]=day.split('-').map(Number),out=[];for(let x=A().open*60;x<=A().close*60-30;x+=30)out.push(new Date(y,m-1,d,0,x));return out.filter(t=>!slotWhy(t))}
+function daySlots(day){const[y,m,d]=day.split('-').map(Number),out=[];for(let x=0;x<=1410;x+=30)out.push(new Date(y,m-1,d,0,x));return out.filter(t=>!slotWhy(t))}
 let blkAll=false;
 const blkLabel=k=>{const a=new Date(k.start),b=new Date(k.end),mid=x=>x.getHours()===0&&x.getMinutes()===0;if(mid(a)&&mid(b)){const last=new Date(+b-1);return (b-a)<=864e5?'All day':`All day to ${fmtD(last.toISOString())}`}return a.toDateString()===b.toDateString()?`${fmtT(k.start)} to ${fmtT(k.end)}`:`${fmtT(k.start)} to ${fmtD(k.end)} ${fmtT(k.end)}`};
 function nextDays(){const out=[];for(let i=0;i<21;i++){const d=new Date();d.setDate(d.getDate()+i);const k=dayKey(d);out.push({k,d,n:daySlots(k).length})}return out}
@@ -278,10 +305,11 @@ function drawChart(){
  let g='<defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--sea2)" stroke-width="1"/></pattern></defs>';
  g+=`<rect width="${CW}" height="${CH}" fill="var(--sea)"/><rect width="${CW}" height="${CH}" fill="url(#grid)"/>`;
  g+=LAND.map(p=>`<polygon points="${poly(p)}" fill="var(--landEdge)" transform="translate(1.5,2)"/><polygon points="${poly(p)}" fill="var(--land)" stroke="var(--landEdge)" stroke-width="1"/>`).join('');
- const tx=[['Vancouver Island',-123.50,48.64,-90],['Salt Spring',-123.53,48.83,0],['Pender',-123.29,48.795,0],['Sidney Is.',-123.312,48.615,-55],['Saturna',-123.15,48.788,0],['Galiano',-123.34,48.915,0],['Boundary Pass',-123.14,48.74,0],['Haro Strait',-123.25,48.62,-70],['Satellite Ch.',-123.46,48.72,0]];
+ {const[a,b]=[[-123.2646,48.7711],[-123.2558,48.7651]].map(([lo,la])=>[((lo-B.lo0)*KX*K).toFixed(1),((B.la1-la)*K).toFixed(1)]);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--landEdge)" stroke-width="3.5" stroke-linecap="round"/>`}
+ const tx=[['Vancouver Island',-123.50,48.64,-90],['Salt Spring',-123.53,48.83,0],['N. Pender',-123.283,48.788,0],['S. Pender',-123.243,48.752,0],['Sidney Is.',-123.312,48.615,-55],['Saturna',-123.15,48.788,0],['Galiano',-123.34,48.915,0],['Boundary Pass',-123.14,48.74,0],['Haro Strait',-123.25,48.62,-70],['Satellite Ch.',-123.46,48.72,0]];
  g+=tx.map(([t,lo,la,r])=>{const[x,y]=P(lo,la);return`<text x="${x}" y="${y}" transform="rotate(${r} ${x} ${y})" text-anchor="middle" font-family="Barlow Condensed" font-size="13" font-style="italic" fill="var(--mute)" opacity=".85">${t}</text>`}).join('');
  g+='<g id="route"></g><g id="boats"></g>';
- g+=WH.filter(w=>!w.off).map(w=>{const[x,y]=P(w.lon,w.lat);const o={l:[-9,4,'end'],r:[9,4,'start'],t:[0,-10,'middle'],b:[0,18,'middle']}[w.a];
+ g+=WH.filter(w=>!w.off&&!w.gone).map(w=>{const[x,y]=P(w.lon,w.lat);const o={l:[-9,4,'end'],r:[9,4,'start'],t:[0,-10,'middle'],b:[0,18,'middle']}[w.a];
   return`<g class="wh" data-id="${w.id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="14" fill="transparent"/><circle class="dot" cx="${x}" cy="${y}" r="5.5" fill="var(--red)" stroke="#fff" stroke-width="2"/><text x="${x+o[0]}" y="${y+o[1]}" text-anchor="${o[2]}" font-family="Barlow Condensed" font-weight="600" font-size="13" fill="var(--ink)" paint-order="stroke" stroke="var(--sea)" stroke-width="3">${esc(w.s)}</text></g>`}).join('');
  g+=`<g transform="translate(${CW-34},34)"><circle r="20" fill="none" stroke="var(--mute)" opacity=".5"/><path d="M0-18L5 0H-5Z" fill="var(--red)"/><text y="-23" text-anchor="middle" font-size="11" fill="var(--mute)">N</text></g>`;
  s.innerHTML=g;
@@ -319,17 +347,24 @@ function pickWharf(id){
 }
 
 /* customer views */
-const opt=(sel,inc0)=>(inc0?'<option value="">No extra stop</option>':'')+WH.map(w=>`<option value="${w.id}" ${w.id===sel?'selected':''}>${esc(w.n)}</option>`).join('');
+const opt=(sel,inc0)=>(inc0?'<option value="">No extra stop</option>':'')+WH.filter(w=>!w.gone||w.id===sel).map(w=>`<option value="${w.id}" ${w.id===sel?'selected':''}>${esc(w.n)}</option>`).join('');
 const custTag=b=>b.status==='cancelled'?(b.expired?'<span class="tag cancelled">Not confirmed, not charged</span>':'<span class="tag cancelled">Cancelled</span>'):b.status==='done'?'<span class="tag done">Completed</span>':b.ok===false?'<span class="tag requested">Requested: waiting for confirmation</span>':'<span class="tag">Confirmed</span>';
 const statusTag=s=>({requested:'<span class="tag requested">Awaiting confirmation</span>',offered:'<span class="tag requested">Offered to captain</span>',confirmed:'<span class="tag">Confirmed</span>',enroute:'<span class="tag onway">On the way</span>',done:'<span class="tag done">Completed</span>',cancelled:'<span class="tag cancelled">Cancelled</span>'}[s]||'');
 function vBook(){
  if(track){const b=S.bookings.find(x=>x.id===track.id);if(b)return vTrack(b)}
- const days=nextDays();
- if(!F.day||!days.find(x=>x.k===F.day&&x.n)){const f=days.find(x=>x.n);F.day=f?f.k:'';F.when=''}
- if(F.when&&slotWhy(new Date(F.when)))F.when='';
+ const td=dayKey(new Date());if(!F.day||F.day<td)F.day=td;if(F.hm==null)F.hm=12;
+ const hrs=Array.from({length:24},(_,i)=>i);
+ if(hrs.length&&!hrs.includes(Math.floor(F.hm)))F.hm=hrs.reduce((a,h)=>Math.abs(h-12)<Math.abs(a-12)?h:a,hrs[0]);
+ setWhen();const why=slotWhy(new Date(F.when));
+ let retSel='',retBad=0;
+ if(F.ret&&F.when){const base=new Date(F.when),minT=new Date(+base+(A().gap+30)*6e4),rd=F.retDay&&F.retDay>=F.day?F.retDay:F.day;F.retDay=rd;
+  if(F.retHm==null){const c=daySlots(rd).filter(t=>t>=minT),pf=c.find(t=>t-base>=72e5)||c[0];F.retHm=pf?pf.getHours()+pf.getMinutes()/60:Math.min(F.hm+2,hrs[hrs.length-1]||12)}
+  if(!hrs.includes(Math.floor(F.retHm)))F.retHm=hrs[hrs.length-1]||F.retHm;
+  const[ry,rmo,rdy]=rd.split('-').map(Number),rt=new Date(ry,rmo-1,rdy,Math.floor(F.retHm),F.retHm%1?30:0);
+  if(daySlots(rd).filter(t=>t>=minT).some(t=>+t===+rt))F.retWhen=rt.toISOString();else{F.retWhen='';retBad=1}retSel=rt.toISOString()}
  const q=quote(F),p=S.pricing;
  return`${S.paused?'<div class="banner warn"><b>Bookings are paused right now.</b> Check back soon or call 250-217-4488.</div>':`<div class="banner"><b>Sea conditions now:</b> Haro Strait W 10–15 kn, 0.5 m chop. Good to go. <span class="mute small">(sample)</span></div>`}
- ${openRuns().length?`<div class="card"><h3 id="joinCard">Join an existing ride</h3><p class="small mute" style="margin:4px 0">Confirmed rides with room for more passengers. The trip cost is shared by everyone on board, by number of people (minimum ${money(S.pricing.join)} per group; ${money(S.pricing.fee)} of each booking is a non-refundable deposit).</p>${openRuns().map(r=>`<div class="trip"><div class="time">${fmtT(r.when)}<div class="small mute" style="font-family:Barlow;font-weight:400">${fmtD(r.when)}</div></div><div><b>${esc(W(r.from).s)} → ${esc(W(r.to).s)}</b><div class="small mute">${left(r)} seat${left(r)>1?'s':''} available · about ${money(shares(r,1).joiners.slice(-1)[0])} for 1 person</div><span class="tag">Confirmed</span></div><div>${left(r)>0?`<button class="btn alt sm join" data-id="${r.id}">Join</button>`:'<span class="tag done">Full</span>'}</div></div>`).join('')}</div>`:''}
+ ${openRuns().length?`<div class="card"><h3 id="joinCard">Join an existing ride</h3><p class="small mute" style="margin:4px 0">Confirmed rides with room for more passengers. The trip cost is shared by everyone on board, by number of people (minimum ${money(S.pricing.join)} per group; ${money(S.pricing.fee)} of each booking is a non-refundable deposit).</p>${openRuns().map(r=>`<div class="trip"><div class="time">${fmtT(r.when)}<div class="small mute" style="font-family:Barlow;font-weight:400">${fmtD(r.when)}</div></div><div><b>${esc(W(r.from).s)} → ${esc(W(r.to).s)}</b><div class="small mute">${left(r)} seat${left(r)>1?'s':''} available · about ${money(shares(r,1).joiners.slice(-1)[0])} for 1 person</div>${seatRow(r)}<span class="tag">Confirmed</span></div><div>${left(r)>0?`<button class="btn alt sm join" data-id="${r.id}">Join</button>`:'<span class="tag done">Full</span>'}</div></div>`).join('')}</div>`:''}
  ${(S.notes||[]).some(n=>n.to===S.user.name&&!n.read)?`<div class="banner" style="border-color:var(--ok)"><b>${esc((S.notes.find(n=>n.to===S.user.name&&!n.read)||{}).txt)}</b> <button class="btn ghost sm" id="goN">See trips</button></div>`:''}
  <h2>Where to?</h2><p class="mute small" style="margin:6px 0 10px">Choose stops below or tap the red buoys on the chart (schematic, not for navigation).</p>
  <div class="card">
@@ -340,15 +375,17 @@ function vBook(){
  </div>
  <div class="card">
   <h3>When</h3><p class="small mute" style="margin:4px 0 8px">All trips are pre-booked. Book at least ${fmtLead(A().lead)} ahead.</p>
-  <div class="row picks">${days.map(x=>`<button class="pill day ${F.day===x.k?'on':''}" data-d="${x.k}" ${x.n?'':'disabled'}>${x.k===dayKey(new Date())?'Today':x.d.toLocaleDateString('en-CA',{weekday:'short',day:'numeric'})}${x.n?'':' · full'}</button>`).join('')}</div>
-  ${F.day?`<label class="f">Pick-up time</label><div class="row picks">${daySlots(F.day).map(t=>`<button class="pill slot ${F.when===t.toISOString()?'on':''}" data-t="${t.toISOString()}">${fmtT(t.toISOString())}</button>`).join('')||'<p class="mute small">No times left this day.</p>'}</div>`:''}
+  <div class="wheels" id="wheels">${wheelHtml('wD','Day',Array.from({length:new Date(+F.day.slice(0,4),+F.day.slice(5,7),0).getDate()},(_,i)=>[i+1,i+1]),+F.day.slice(8))}${wheelHtml('wM','Month',MONTHS.map((n,i)=>[i+1,n]),+F.day.slice(5,7))}${wheelHtml('wY','Year',[+td.slice(0,4),+td.slice(0,4)+1].map(y=>[y,y]),+F.day.slice(0,4))}</div>
+  <div class="wheels" style="margin-top:10px">${wheelHtml('wH','Hour',hrs.map(h=>[h,`${h%12||12} ${h<12?'AM':'PM'}`]),Math.floor(F.hm))}<div class="wh-sep">:</div>${wheelHtml('wN','Minute',[[0,'00'],[30,'30']],F.hm%1?30:0)}</div>
+  <p style="margin:10px 0 0"><b>${new Date(F.when).toLocaleDateString('en-CA',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} at ${fmtT(F.when)}</b></p>
+  ${why?`<div class="banner warn" style="margin-top:8px">${whyText(why)} ${why==='paused'?'':'<button class="btn ghost" id="wNext" style="margin-top:6px">Use the next open time</button>'}</div>`:''}
   <div class="row" style="margin-top:12px">
    <div><div class="f small mute">Passengers</div><div class="step"><button data-st="pax:-1" aria-label="Fewer passengers">−</button><b>${F.pax}</b><button data-st="pax:1" aria-label="More passengers">+</button></div></div>
    <div><div class="f small mute">Bikes / kayaks</div><div class="step"><button data-st="bikes:-1" aria-label="Fewer bikes">−</button><b>${F.bikes}</b><button data-st="bikes:1" aria-label="More bikes">+</button></div></div>
   </div>
   <div class="switch"><span>Bringing a dog (free)</span><input type="checkbox" id="fDog" ${F.dog?'checked':''}></div>
   <div class="switch"><span>Book my return trip too</span><input type="checkbox" id="fRet" ${F.ret?'checked':''}></div>
-  ${F.ret?(F.when?(()=>{const rf=F.retFrom||F.to,rt=F.retTo||F.from,rd=F.retDay||F.day,days=nextDays().filter(x=>x.k>=F.day&&x.n),ts=daySlots(rd).filter(t=>t-new Date(F.when)>=(A().gap+30)*6e4);return`<div class="row" style="margin-top:8px"><div><label class="f" for="fRetFrom">Return from</label><select id="fRetFrom">${opt(rf)}</select></div><div><label class="f" for="fRetTo">Return to</label><select id="fRetTo">${opt(rt)}</select></div></div>${rf===rt?'<p class="small" style="color:#b3261e">Pick two different stops for the return.</p>':''}<div class="row"><div><label class="f" for="fRetDay">Return day</label><select id="fRetDay">${days.map(x=>`<option value="${x.k}" ${x.k===rd?'selected':''}>${x.k===dayKey(new Date())?'Today':x.d.toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'})}</option>`).join('')}</select></div><div><label class="f" for="fRetWhen">Return pick-up time</label><select id="fRetWhen"><option value="">Choose a time</option>${ts.map(t=>`<option value="${t.toISOString()}" ${F.retWhen===t.toISOString()?'selected':''}>${fmtT(t.toISOString())}</option>`).join('')}</select></div></div>${ts.length?'':'<p class="small mute">No return times left that day. Try another day.</p>'}<p class="small mute">Times run every half hour.</p>`})():'<p class="small mute">Choose your pick-up time first, then your return.</p>'):''}
+  ${F.ret?(F.when?(()=>{const rf=F.retFrom||F.to,rt=F.retTo||F.from,rd=F.retDay||F.day,days=nextDays().filter(x=>x.k>=F.day&&x.n),ts=daySlots(rd).filter(t=>t-new Date(F.when)>=(A().gap+30)*6e4);return`<div class="row" style="margin-top:8px"><div><label class="f" for="fRetFrom">Return from</label><select id="fRetFrom">${opt(rf)}</select></div><div><label class="f" for="fRetTo">Return to</label><select id="fRetTo">${opt(rt)}</select></div></div>${rf===rt?'<p class="small" style="color:#b3261e">Pick two different stops for the return.</p>':''}<label class="f" style="margin-top:12px">Return pick-up date and time</label><div class="wheels" id="rWheels">${wheelHtml('rD','Day',Array.from({length:new Date(+rd.slice(0,4),+rd.slice(5,7),0).getDate()},(_,i)=>[i+1,i+1]),+rd.slice(8))}${wheelHtml('rM','Month',MONTHS.map((n,i)=>[i+1,n]),+rd.slice(5,7))}${wheelHtml('rY','Year',[+td.slice(0,4),+td.slice(0,4)+1].map(y=>[y,y]),+rd.slice(0,4))}</div><div class="wheels" style="margin-top:10px">${wheelHtml('rH','Hour',hrs.map(h=>[h,`${h%12||12} ${h<12?'AM':'PM'}`]),Math.floor(F.retHm))}<div class="wh-sep">:</div>${wheelHtml('rN','Minute',[[0,'00'],[30,'30']],F.retHm%1?30:0)}</div><p style="margin:10px 0 0"><b>Return: ${new Date(retSel).toLocaleDateString('en-CA',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} at ${fmtT(retSel)}</b></p>${retBad?`<div class="banner warn" style="margin-top:8px">The return must be at least ${fmtLead(A().gap+30)} after your pick-up and inside our hours. <button class="btn ghost" id="rNext" style="margin-top:6px">Use the earliest open return time</button></div>`:''}`})():'<p class="small mute">Choose your pick-up time first, then your return.</p>'):''}
  </div>
  <div class="card" id="meCard"><h3>Your details</h3><p class="small mute" style="margin:4px 0 0">${detailsOk()?'Welcome back. Your details are remembered on this device.':'So your captain can reach you about pick-up, weather or changes. We remember them on this device for next time, so there is no password.'}</p><label class="f" for="mN">Full name</label><input type="text" id="mN" autocomplete="name" value="${esc(S.user.name)}"><label class="f" for="mE">Email</label><input type="text" id="mE" inputmode="email" autocomplete="email" value="${esc(S.user.email||'')}"><label class="f" for="mP">Mobile number</label><input type="tel" id="mP" autocomplete="tel" placeholder="250-555-0123" value="${esc(S.user.phone)}"></div>
  ${q?`<div class="card"><div class="price"><div><div class="mute small">Total, charged when we confirm</div><div class="big">${money(q.total)}</div></div><div style="text-align:right"><div class="mute small">Trip time</div><b>about ${q.min} min</b></div></div>
@@ -367,7 +404,7 @@ function vBook(){
    <li>Cancellations by you: free up to 24 hours before pick-up <span class="mute">(sample policy, set by the owner)</span>.</li>
    <li>Passengers must follow the captain's safety instructions. Life jackets are provided.</li></ul></details>
   <label class="switch" style="cursor:pointer"><span class="small">I agree to the booking terms, including the non-refundable deposit and that unused seats may be filled by other passengers</span><input type="checkbox" id="fTerms" ${F.terms?'checked':''}></label>
-  <button class="btn" id="bookBtn" ${!F.when||!F.terms?'disabled':''} style="margin-top:8px">${F.when&&!F.terms?'Agree to the booking terms to book':F.when?`Request ${fmtD(F.when)} ${fmtT(F.when)} for ${money(q.total)}`:'Choose a pick-up time'}</button>
+  <button class="btn" id="bookBtn" ${!F.when||!F.terms||why||retBad?'disabled':''} style="margin-top:8px">${why||retBad?'Choose an available time':F.when&&!F.terms?'Agree to the booking terms to book':F.when?`Request ${fmtD(F.when)} ${fmtT(F.when)} for ${money(q.total)}`:'Choose a pick-up time'}</button>
   <p class="small mute">${LIVE?'Nothing is charged now. Once we confirm your trip you get a secure Square payment link.':'Your card is saved securely and charged only when we confirm your trip.'}</p><p class="demo">Demo only: no payment is taken.</p></div>`:'<div class="card mute">Choose two different stops to see your price.</div>'}`;
 }
 function vTrack(b){
@@ -401,7 +438,7 @@ function vCharter(){
  if(xp==='sunset')fields=`<div class="row"><div><label class="f" for="cDate">Date</label><input type="date" id="cDate" required></div><div><label class="f" for="cG">Guests</label><input type="number" id="cG" min="2" max="8" value="2"></div></div><p class="small mute" id="sunNote">Departs 90 minutes before sunset. Pick a date to see the time.</p>`;
  else if(xp==='birds')fields=`<div class="row"><div><label class="f" for="cDate">Date</label><input type="date" id="cDate" required></div><div><label class="f" for="cTime">Start</label><select id="cTime"><option>Early morning (best for birds)</option><option>Mid-morning</option><option>Afternoon</option></select></div><div><label class="f" for="cG">Guests</label><input type="number" id="cG" min="1" max="6" value="2"></div></div>`;
  else if(xp==='crew')fields=`<label class="f" for="cCo">Company</label><input type="text" id="cCo" placeholder="Company or vessel operator" required>
-  <div class="row"><div><label class="f" for="cFrom">Pick-up</label><select id="cFrom">${opt('bw')}</select></div><div><label class="f" for="cDest">Destination (vessel, anchorage or site)</label><input type="text" id="cDest" placeholder="e.g. MV Coast Trader off James Is." required></div></div>
+  <div class="row"><div><label class="f" for="cFrom">Pick-up</label><select id="cFrom">${opt('th')}</select></div><div><label class="f" for="cDest">Destination (vessel, anchorage or site)</label><input type="text" id="cDest" placeholder="e.g. MV Coast Trader off James Is." required></div></div>
   <div class="row"><div><label class="f" for="cDate">Date</label><input type="date" id="cDate" required></div><div><label class="f" for="cTime">Time</label><input type="text" id="cTime" placeholder="e.g. 05:30"></div><div><label class="f" for="cG">Crew</label><input type="number" id="cG" min="1" max="6" value="4"></div></div>
   <div class="row"><div><label class="f" for="cGear">Gear and tools (kg)</label><input type="number" id="cGear" min="0" value="100"></div><div><label class="f" for="cRep">How often</label><select id="cRep"><option>One-off</option><option>Daily</option><option>Weekly</option><option>Crew change rotation</option></select></div></div>
   <div class="switch"><span>Invoice my business account</span><input type="checkbox" id="cInv" checked></div>`;
@@ -418,7 +455,7 @@ function vCharter(){
 }
 function vAccount(){
  return`<h2>Account</h2><div class="card"><label class="f" for="uN">Name</label><input type="text" id="uN" value="${esc(S.user.name)}">${S.user.created?'':'<div class="banner warn">Finish your account: add your mobile number so your captain can reach you.</div>'}<label class="f" for="uE">Email</label><input type="text" id="uE" inputmode="email" value="${esc(S.user.email||'')}"><label class="f" for="uP">Mobile number (required)</label><input type="tel" id="uP" value="${esc(S.user.phone)}">
- <label class="f">Favourite stops</label><div class="row">${WH.map(w=>`<button class="pill favt ${S.favs.includes(w.id)?'on':''}" data-id="${w.id}">${esc(w.s)}</button>`).join('')}</div>
+ <label class="f">Favourite stops</label><div class="row">${WH.filter(w=>!w.gone).map(w=>`<button class="pill favt ${S.favs.includes(w.id)?'on':''}" data-id="${w.id}">${esc(w.s)}</button>`).join('')}</div>
  <div class="switch"><span>Text me when my boat is 5 minutes away</span><input type="checkbox" checked></div></div>
  <div class="card"><h3>Contact Sidney Water Taxi</h3><p>Call or text <b>250-217-4488</b><br>Email <b>sidneywatertaxi@gmail.com</b></p><div class="row"><a class="btn alt sm" style="text-align:center;text-decoration:none" href="tel:+12502174488">Call</a><a class="btn ghost sm" style="text-align:center;text-decoration:none" href="sms:+12502174488">Text</a></div><p class="small mute">24 ft Northwest Aluminum boat built in BC, licensed by Transport Canada for six passengers. Licensed captains with Marine First Aid. Serving Sidney and the Southern Gulf Islands. Don't see your island? We likely go there anyway.</p></div>
  <div class="card"><h3>Put this app on your phone</h3><p><b>iPhone:</b> open the link in Safari, tap the Share button, then <b>Add to Home Screen</b>.</p><p><b>Android:</b> open the link in Chrome, tap the ⋮ menu, then <b>Install app</b>.</p><p class="mute small">It opens full screen with its own icon, like any app.</p></div>
@@ -444,7 +481,7 @@ function vToday(){
  <div class="row" style="margin-top:8px"><input type="text" id="bW" placeholder="Reason (only you see it)" aria-label="Reason"><button class="btn alt sm" style="flex:0 0 auto">Block it out</button></div></form>
  <div class="switch" style="margin-top:8px"><div><b>Stop all new bookings</b><div class="small mute">For storms or emergencies. Existing trips stay booked.</div></div><input type="checkbox" id="pause" ${S.paused?'checked':''}></div></div>
  ${exp.map(s=>`<div class="banner warn">Renewal due ${esc(s.exp)}: ${esc(s.n)}'s ${esc(s.cert)}.</div>`).join('')}
- <div class="card"><h3>Rides with spare seats</h3>${(S.runs||[]).filter(r=>new Date(r.when)>Date.now()-36e5).map(r=>`<div class="trip"><div class="time">${fmtT(r.when)}<div class="small mute" style="font-family:Barlow;font-weight:400">${fmtD(r.when)}</div></div><div><b>${esc(W(r.from).s)} → ${esc(W(r.to).s)}</b><div class="small mute">${esc(r.booker)} (${r.party})${(r.joiners||[]).map(j=>` + ${esc(j.name)} (${j.pax})`).join('')} · ${left(r)} free${runPaid(r)?'':' · <b>hidden until paid</b>'}</div></div><div style="text-align:right"><b>${money((()=>{const x=shares(r);return x.first+x.joiners.reduce((t,v)=>t+v,0)})())}</b><div class="small mute">trip ${money(r.price||S.pricing.ride)} + fees</div></div></div>`).join('')||'<p class="mute">No shared rides yet.</p>'}<p class="small mute">Open seats on paid rides show to customers. The trip price is split by party size (minimum ${money(S.pricing.join)} per joining group), and earlier bookers are refunded the difference.</p></div>
+ <div class="card"><h3>Rides with spare seats</h3>${(S.runs||[]).filter(r=>new Date(r.when)>Date.now()-36e5).map(r=>`<div class="trip"><div class="time">${fmtT(r.when)}<div class="small mute" style="font-family:Barlow;font-weight:400">${fmtD(r.when)}</div></div><div><b>${esc(W(r.from).s)} → ${esc(W(r.to).s)}</b><div class="small mute">${esc(r.booker)} (${r.party})${(r.joiners||[]).map(j=>` + ${esc(j.name)} (${j.pax})`).join('')} · ${left(r)} free${runPaid(r)?'':' · <b>hidden until paid</b>'}</div>${seatRow(r)}</div><div style="text-align:right"><b>${money((()=>{const x=shares(r);return x.first+x.joiners.reduce((t,v)=>t+v,0)})())}</b><div class="small mute">trip ${money(r.price||S.pricing.ride)} + fees</div></div></div>`).join('')||'<p class="mute">No shared rides yet.</p>'}<p class="small mute">Open seats on paid rides show to customers. The trip price is split by party size (minimum ${money(S.pricing.join)} per joining group), and earlier bookers are refunded the difference.</p></div>
  <div class="card"><h3>Schedule</h3>${t.sort((a,b)=>new Date(a.when)-new Date(b.when)).map(ownerRow).join('')||'<p class="mute">No trips today.</p>'}</div>`;
 }
 function ownerRow(b){const boat=S.fleet.find(f=>f.id===b.boat),open=assignOpen===b.id,sk=b.cap?SK(b.cap):null;
@@ -530,9 +567,9 @@ function vStats(){
  <div class="card"><h3>Trips this period</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Customer</th><th>Trip</th><th>Status</th><th>Fare</th><th>Crew pay</th><th>Fuel est</th><th>Engine hrs</th></tr></thead><tbody>${B.slice().reverse().slice(0,60).map(b=>`<tr style="${b.status==='cancelled'?'opacity:.6':''}"><td style="white-space:nowrap">${esc(b.when.slice(5,10))}</td><td>${esc(b.name)}</td><td>${esc(W(b.from).s)} → ${esc(W(b.to).s)}</td><td>${esc(b.status)}</td><td class="n">${money(b.price)}</td><td class="n">${b.status==='done'&&!(SK(b.cap)||{}).owner?money(pay(b)):'–'}</td><td class="n">${b.status==='done'?money(fuelC(b)):'–'}</td><td>${b.status==='done'&&!b.run?`<input type="number" step="0.1" min="0" class="ehin" data-id="${b.id}" value="${eh(b)}" style="width:76px;min-height:36px;padding:4px 6px" aria-label="Engine hours">`:'–'}</td></tr>`).join('')}</tbody></table></div>${B.length>60?'<p class="small mute">Showing the latest 60. The export has them all.</p>':''}${canc.length?`<p class="small">Cancellations this period: <b>${canc.length}</b>, ${money(canc.reduce((t,b)=>t+b.price,0))} in fares not taken.</p>`:''}</div>
  <div class="card"><h3>For your accountant</h3><p class="small mute">Copy these and paste into Excel or Google Sheets. In the live app this downloads as a spreadsheet.</p><div class="row"><button class="btn alt sm" id="cpTrips">Copy trips (${B.length})</button><button class="btn alt sm" id="cpExp">Copy expenses (${X.length})</button><button class="btn ghost sm" id="shCsv">${csvOpen?'Hide':'Show'} as text</button></div>${csvOpen?`<textarea readonly style="margin-top:8px;min-height:160px;font-size:13px;font-family:monospace">${esc(csv(rows))}\n\n${esc(csv(xrows))}</textarea>`:''}</div>`;
  }
-let rFromStop='bw';
+let rFromStop='th';
 function vRoutes(){const p=S.pricing,a=rFromStop;
- const rows=WH.filter(w=>w.id!==a).map(w=>{const k=rKey(a,w.id),v=(S.routes||{})[k],d=nm(W(a),w);return{w,k,v,d}}).sort((x,y)=>x.d-y.d);
+ const rows=WH.filter(w=>w.id!==a&&!w.gone).map(w=>{const k=rKey(a,w.id),v=(S.routes||{})[k],d=nm(W(a),w);return{w,k,v,d}}).sort((x,y)=>x.d-y.d);
  const set=rows.filter(r=>r.v!=null&&r.v!=='').length;
  return`<h2>Route prices</h2><p class="mute">Set a fair trip price for each trip between two stops. The same price applies in both directions. Any route left blank uses your default trip price (${money(p.ride)}).</p>
  <div class="card"><label class="f" for="rtFrom">Starting from</label><select id="rtFrom">${opt(a)}</select><p class="small mute">${set} of ${rows.length} routes from here have their own price.</p>
@@ -581,6 +618,13 @@ function render(){expireOld();
  $('#tabs').innerHTML=nav;$('#bnav').innerHTML=nav;
  $('#who').textContent=mode==='owner'?(pend?`Owner (${pend})`:'Owner'):mode==='captain'?me:(LIVE?(LU&&!isAnon()?(S.user.name||'Account').split(' ')[0]:'Crew / owner sign in'):'Sign in');
  $('#view').innerHTML=VIEWS[tab]();bind();drawRoute();
+ document.querySelectorAll('.wheel').forEach(w=>{const it=[...w.children],i0=Math.max(0,it.findIndex(x=>x.classList.contains('on')));w.style.scrollBehavior='auto';w.scrollTop=i0*44;let t;
+  w.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const k=Math.min(it.length-1,Math.max(0,Math.round(w.scrollTop/44)));if(k!==i0)wheelSet(w.id,it[k].dataset.v)},160)});
+  it.forEach((x,k)=>x.addEventListener('click',()=>{w.style.scrollBehavior='smooth';w.scrollTo({top:k*44})}));
+  w.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const k=Math.max(0,Math.min(it.length-1,Math.round(w.scrollTop/44)+(e.key==='ArrowDown'?1:-1)));w.style.scrollBehavior='smooth';w.scrollTo({top:k*44})}})});
+ if(wFocus){const f=document.getElementById(wFocus);wFocus='';if(f)f.focus({preventScroll:true})}
+ const wn=document.getElementById('wNext');if(wn)wn.addEventListener('click',()=>{const t=nextOpen();if(!t){toast('No open times in the next 60 days. Please call 250-217-4488.');return}F.day=dayKey(t);F.hm=t.getHours()+t.getMinutes()/60;F.retDay=F.day;F.retHm=null;F.retWhen='';render()});
+ const rn=document.getElementById('rNext');if(rn)rn.addEventListener('click',()=>{const mt=new Date(+new Date(F.when)+(A().gap+30)*6e4),[y0,m0,d0]=F.day.split('-').map(Number);for(let i=0;i<60;i++){const dk=dayKey(new Date(y0,m0-1,d0+i)),t=daySlots(dk).find(x=>x>=mt);if(t){F.retDay=dk;F.retHm=t.getHours()+t.getMinutes()/60;F.retWhen='';render();return}}toast('No open return times soon. Please call 250-217-4488.')});
 }
 function bind(){
  document.querySelectorAll('#tabs button,#bnav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo({top:0})});
@@ -646,8 +690,8 @@ function bind(){
  on('#shCsv','click',()=>{csvOpen=!csvOpen;render()});
  on('#rtFrom','change',e=>{rFromStop=e.target.value;render()});
  on('.rtIn','change',e=>{S.routes=S.routes||{};const v=e.target.value;if(v==='')delete S.routes[e.target.dataset.k];else S.routes[e.target.dataset.k]=+v;save();render();toast('Route price saved')});
- on('#rtSetAll','click',()=>{const v=$('#rtAll').value;if(v==='')return;S.routes=S.routes||{};WH.forEach(w=>{if(w.id!==rFromStop)S.routes[rKey(rFromStop,w.id)]=+v});save();render();toast('All routes from here set')});
- on('#rtSuggest','click',()=>{S.routes=S.routes||{};const p=S.pricing;WH.forEach(w=>{if(w.id!==rFromStop){const d=nm(W(rFromStop),w);S.routes[rKey(rFromStop,w.id)]=Math.round((p.ride+Math.max(0,d-3)*15)/5)*5}});save();render();toast('Suggested prices filled in')});
+ on('#rtSetAll','click',()=>{const v=$('#rtAll').value;if(v==='')return;S.routes=S.routes||{};WH.forEach(w=>{if(w.id!==rFromStop&&!w.gone)S.routes[rKey(rFromStop,w.id)]=+v});save();render();toast('All routes from here set')});
+ on('#rtSuggest','click',()=>{S.routes=S.routes||{};const p=S.pricing;WH.forEach(w=>{if(w.id!==rFromStop&&!w.gone){const d=nm(W(rFromStop),w);S.routes[rKey(rFromStop,w.id)]=Math.round((p.ride+Math.max(0,d-3)*15)/5)*5}});save();render();toast('Suggested prices filled in')});
  on('#rtClear','click',()=>{WH.forEach(w=>{delete (S.routes||{})[rKey(rFromStop,w.id)]});save();render();toast('Routes from here use the default price')});
  on('.mmsi','change',e=>{const f=S.fleet.find(x=>x.id===e.target.dataset.id),v=e.target.value.replace(/\D/g,'');if(v&&v.length!==9){toast('An MMSI is 9 digits');return}f.mmsi=v;save();render();toast('MMSI saved')});
  on('#aisSt','change',e=>{S.ais=S.ais||{};S.ais.stale=Math.max(1,+e.target.value||3);save()});
@@ -722,7 +766,7 @@ function accountSheet(after){if(LIVE&&!LU){authSheet('up',after);return}const sh
   S.user.name=$('#acN').value.trim()||S.user.name;S.user.phone=ph;S.user.email=$('#acE').value.trim();S.user.created=true;save();sh.hidden=true;render();toast('Account created');if(after)after()}}
 function joinSheet(r){const sh=$('#sheet'),c=$('#sheetIn');let n=1,ok=false;
  const draw=()=>{const sh2=shares(r,n),mine=sh2.joiners.slice(-1)[0],fee=S.pricing.fee,tot=mine*g1();
- c.innerHTML=`<h3>Join this ride</h3><p class="small mute" style="margin:4px 0">${esc(W(r.from).s)} → ${esc(W(r.to).s)}, ${fmtD(r.when)} ${fmtT(r.when)} · ${left(r)} seat${left(r)>1?'s':''} available.</p>
+ c.innerHTML=`<h3>Join this ride</h3><p class="small mute" style="margin:4px 0">${esc(W(r.from).s)} → ${esc(W(r.to).s)}, ${fmtD(r.when)} ${fmtT(r.when)} · ${left(r)} seat${left(r)>1?'s':''} available.</p>${seatRow(r)}
  <div class="f small mute">People in your group</div><div class="step"><button id="jm" aria-label="Fewer">−</button><b>${n}</b><button id="jp" aria-label="More">+</button></div>
  <ul class="lines" style="margin-top:10px"><li><span>Your share of the trip (${n} of ${sh2.tot} people)</span><span>${money(mine)}</span></li>${S.pricing.gst?`<li><span>GST ${S.pricing.gst}%</span><span>${money(mine*(g1()-1))}</span></li>`:''}<li><b>Total</b><b>${money(tot)}</b></li></ul><p class="small" style="margin:6px 0 0">Includes a ${money(fee)} non-refundable deposit.</p>
  <p class="small mute">Minimum ${money(S.pricing.join)} per group. If more people join later, your share may go down and we refund the difference.</p>
