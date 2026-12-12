@@ -139,7 +139,7 @@ const WH=[
  {id:'pi',n:'Portland Island',s:'Portland Is.',lon:-123.372,lat:48.726,a:'l'},
  {id:'cc',n:'Canoe Cove Marina',s:'Canoe Cove',lon:-123.402,lat:48.688,a:'l'},
  {id:'th',n:'Tsehum Harbour (home port)',s:'Tsehum Hbr',lon:-123.404,lat:48.674,a:'l'},
- {id:'br',n:'Brentwood Bay',s:'Brentwood Bay',lon:-123.468,lat:48.578,a:'r'},
+ {id:'br',n:'Brentwood Bay',s:'Brentwood Bay',lon:-123.479,lat:48.636,a:'r'},
  {id:'vi',n:'Victoria Inner Harbour',s:'Victoria ↓',lon:-123.371,lat:48.423,a:'r'},
  {id:'pw',n:'Pender – Port Washington',s:'Port Washington',lon:-123.347,lat:48.821,a:'l'},
  {id:'pc',n:'Pender – Poets Cove',s:'Poets Cove',lon:-123.229,lat:48.748,a:'b'},
@@ -157,23 +157,27 @@ const WH=[
  {id:'kn',n:'Knapp Island',s:'Knapp Is.',lon:-123.392,lat:48.703,a:'r'},
  {id:'py',n:'Pym Island',s:'Pym Is.',lon:-123.376,lat:48.696,a:'r'},
  {id:'sw',n:'Swartz Bay – CRD Dock',s:'Swartz Bay',lon:-123.410,lat:48.695,a:'l'},
+ {id:'mi',n:'Mill Bay',s:'Mill Bay',lon:-123.533,lat:48.652,a:'l'},
+ {id:'cw',n:'Cowichan Bay',s:'Cowichan Bay',lon:-123.614,lat:48.737,a:'r'},
+ {id:'gg',n:'Genoa Bay',s:'Genoa Bay',lon:-123.600,lat:48.773,a:'l'},
+ {id:'mp',n:'Maple Bay',s:'Maple Bay',lon:-123.603,lat:48.815,a:'l'},
  {id:'mo',n:'Moresby Island',s:'Moresby Is.',lon:-123.318,lat:48.722,a:'r'},
  {id:'pv',n:'Prevost Island',s:'Prevost Is.',lon:-123.382,lat:48.832,a:'r'},
  {id:'sa',n:'Samuel Island',s:'Samuel Is.',lon:-123.215,lat:48.823,a:'t'},
- {id:'ca',n:'Cabbage Island',s:'Cabbage Is.',lon:-123.092,lat:48.799,a:'b'},
- {id:'tu',n:'Tumbo Island',s:'Tumbo Is.',lon:-123.065,lat:48.792,a:'t'},
+ {id:'ca',n:'Cabbage Island',s:'Cabbage Is.',lon:-123.092,lat:48.799,a:'b',gone:true},
+ {id:'tu',n:'Tumbo Island',s:'Tumbo Is.',lon:-123.065,lat:48.792,a:'t',gone:true},
  {id:'go',n:'Gossip Island',s:'Gossip Is.',lon:-123.316,lat:48.889,a:'r'},
  {id:'pk',n:'Parker Island',s:'Parker Is.',lon:-123.405,lat:48.876,a:'l'},
  {id:'wi',n:'Wise Island',s:'Wise Is.',lon:-123.452,lat:48.928,a:'l'},
- {id:'wa',n:'Wallace Island',s:'Wallace',lon:-123.555,lat:48.942,a:'r',off:1},
- {id:'se',n:'Secretary Islands',s:'Secretary',lon:-123.572,lat:48.960,a:'r',off:1},
- {id:'sc',n:'Secret Island',s:'Secret Is.',lon:-123.565,lat:48.953,a:'r',off:1},
- {id:'wb',n:'Whaleboat Island',s:'Whaleboat',lon:-123.715,lat:49.065,a:'r',off:1},
- {id:'gb',n:'Gabriola Island',s:'Gabriola',lon:-123.800,lat:49.160,a:'r',off:1}];
+ {id:'wa',n:'Wallace Island',s:'Wallace',lon:-123.555,lat:48.942,a:'r',off:1,gone:true},
+ {id:'se',n:'Secretary Islands',s:'Secretary',lon:-123.572,lat:48.960,a:'r',off:1,gone:true},
+ {id:'sc',n:'Secret Island',s:'Secret Is.',lon:-123.565,lat:48.953,a:'r',off:1,gone:true},
+ {id:'wb',n:'Whaleboat Island',s:'Whaleboat',lon:-123.715,lat:49.065,a:'r',off:1,gone:true},
+ {id:'gb',n:'Gabriola Island',s:'Gabriola',lon:-123.800,lat:49.160,a:'r',off:1,gone:true}];
 const W=id=>WH.find(w=>w.id===id);
 const HOME='th';// home port: where the boat docks and starts each trip
 const LAND=[
- [[-123.60,48.40],[-123.36,48.40],[-123.37,48.45],[-123.36,48.52],[-123.38,48.58],[-123.39,48.62],[-123.398,48.648],[-123.396,48.668],[-123.405,48.69],[-123.44,48.70],[-123.47,48.685],[-123.48,48.63],[-123.472,48.58],[-123.49,48.565],[-123.51,48.60],[-123.53,48.66],[-123.55,48.70],[-123.60,48.72]],
+ [[-123.70,48.40],[-123.36,48.40],[-123.37,48.45],[-123.36,48.52],[-123.38,48.58],[-123.39,48.62],[-123.398,48.648],[-123.396,48.668],[-123.405,48.69],[-123.44,48.70],[-123.47,48.685],[-123.48,48.63],[-123.472,48.58],[-123.49,48.565],[-123.51,48.60],[-123.53,48.66],[-123.55,48.70],[-123.585,48.708],[-123.617,48.736],[-123.600,48.755],[-123.602,48.775],[-123.598,48.798],[-123.605,48.82],[-123.64,48.86],[-123.70,48.885]],
  [[-123.47,48.74],[-123.40,48.765],[-123.44,48.776],[-123.42,48.80],[-123.47,48.84],[-123.49,48.858],[-123.52,48.90],[-123.60,48.90],[-123.57,48.80],[-123.53,48.75]],
  [[-123.36,48.805],[-123.31,48.775],[-123.2830,48.7615],[-123.2495,48.7790],[-123.29,48.818],[-123.335,48.835]],
  [[-123.2710,48.7555],[-123.25,48.745],[-123.215,48.74],[-123.235,48.765],[-123.2433,48.7730]],
@@ -187,7 +191,7 @@ const LAND=[
  [[-123.305,48.876],[-123.33,48.905],[-123.37,48.94],[-123.42,48.98],[-123.50,48.99],[-123.46,48.95],[-123.43,48.915],[-123.41,48.895],[-123.385,48.884],[-123.345,48.874]],
  [[-123.08,48.795],[-123.05,48.788],[-123.055,48.80],[-123.075,48.80]],
  [[-123.098,48.800],[-123.088,48.797],[-123.09,48.803]]];
-const B={lo0:-123.53,lo1:-123.04,la0:48.565,la1:48.96},K=1500,KX=Math.cos(48.7*Math.PI/180);
+const B={lo0:-123.70,lo1:-123.04,la0:48.565,la1:48.96},K=1500,KX=Math.cos(48.7*Math.PI/180);
 const CW=(B.lo1-B.lo0)*KX*K,CH=(B.la1-B.la0)*K;
 const P=(lon,lat)=>[(lon-B.lo0)*KX*K,(B.la1-Math.max(lat,B.la0+0.004))*K];
 const nm=(a,b)=>{const r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lon-a.lon)*r,h=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*3440.065*Math.asin(Math.sqrt(h))*1.25};
@@ -371,7 +375,7 @@ function vBook(){
   <label class="f" for="fFrom">Pick-up</label><select id="fFrom">${opt(F.from)}</select>
   <label class="f" for="fStop">Stop on the way (island hopping)</label><select id="fStop">${opt(F.stop,1)}</select>
   <label class="f" for="fTo">Drop-off</label><select id="fTo">${opt(F.to)}</select>
-  <p class="small mute" style="margin:8px 0 0">Wallace, Secretary, Secret, Whaleboat and Gabriola are north of the chart but bookable. Private dock? Add it in notes or call.</p><div class="row" style="margin-top:10px">${S.favs.map(id=>`<button class="pill fav" data-id="${id}">★ ${esc(W(id).s)}</button>`).join('')}</div>
+  <div class="row" style="margin-top:10px">${S.favs.map(id=>`<button class="pill fav" data-id="${id}">★ ${esc(W(id).s)}</button>`).join('')}</div>
  </div>
  <div class="card">
   <h3>When</h3><p class="small mute" style="margin:4px 0 8px">All trips are pre-booked. Book at least ${fmtLead(A().lead)} ahead.</p>
@@ -783,7 +787,7 @@ function callSheet(b){const sh=$('#sheet'),c=$('#sheetIn'),ph=b.phone||'',dial=p
  sh.hidden=false;$('#clX').onclick=()=>{sh.hidden=true};const cp=$('#clCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(ph);toast('Number copied')}catch(e){toast(ph)}}}
 function showIntro(){intro=true;const sh=$('#sheet'),c=$('#sheetIn');
  c.innerHTML=`<div class="row" style="justify-content:flex-end;margin-bottom:4px"><button class="btn ghost sm" id="inSkip" style="flex:0 0 auto">Skip to the app</button></div><h3 style="font-size:26px">Welcome to your new Sidney Water Taxi app</h3><p class="small mute" style="margin:4px 0 12px">One app with three views: customers, crew and you, the owner. This demo runs on this phone only, with sample bookings, so try anything.</p>
- <div class="banner" style="margin-bottom:10px"><b>Start with the chart.</b> Tap any red buoy to set a pick-up, then another for the drop-off. The route draws on the map and the app shows the trip time and the price straight away. All 21 islands you serve are bookable.</div>
+ <div class="banner" style="margin-bottom:10px"><b>Start with the chart.</b> Tap any red buoy to set a pick-up, then another for the drop-off. The route draws on the map and the app shows the trip time and the price straight away. Every stop on the chart is bookable.</div>
  <b>What customers get</b><ul class="small" style="margin:4px 0 10px;padding-left:18px"><li>Pre-booking by day and time, only showing times you're available. Each booking is a request: you confirm it, the customer gets a text, and only then is their card charged</li><li>Each trip has one price for the boat (default $240, set per route). The first booker pays it as a deposit, and when others join the cost is split by number of people with refunds handled for them. $20 of each booking is a non-refundable deposit, included in the price.</li><li>Island-hopping stops, return trips, pets and bikes</li><li>Tours: romantic sunset tours with add-ons, bird watching, crew movement and private charters</li><li>Live boat tracking, trip history, rebooking and ratings</li><li>Pay by card, Apple Pay, on board or by business invoice</li></ul>
  <b>What your crew get</b><ul class="small" style="margin:4px 0 10px;padding-left:18px"><li>Accounts only you approve</li><li>Trip offers to accept or decline, showing only their earnings</li><li>The on-call schedule, plus a way to offer days they're free</li><li>Pre-trip safety checklist and a button to report boat problems</li></ul>
  <b>What you get as owner</b><ul class="small" style="margin:4px 0 10px;padding-left:18px"><li>Confirm or decline each request with one tap (unconfirmed requests cancel themselves after 24 hours)</li><li>Today's trips, with notice time you set on the fly and blocked-out hours, days or weeks</li><li>Assign trips to captains with a slider for their share</li><li>Crew schedule (you're on call by default), approvals and licence reminders</li><li>Books: revenue, cancellations, crew pay, fuel estimates, GST, engine hours and service reminders, and an export for your accountant</li><li>Route prices for every stop-to-stop trip, plus your deposit, join minimum and other prices</li><li>Tour and crew requests, and quotes</li></ul>
